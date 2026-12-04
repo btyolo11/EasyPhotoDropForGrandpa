@@ -339,9 +339,9 @@ public final class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if ((requestCode == PHOTOS || requestCode == DOCUMENTS) && resultCode == RESULT_OK && data != null) {
             List<Uri> uris = collect(data);
-            int flags = data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION;
-            if (flags != 0) for (Uri uri : uris) {
-                try { getContentResolver().takePersistableUriPermission(uri, flags); }
+            boolean canRead = (data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0;
+            if (canRead) for (Uri uri : uris) {
+                try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); }
                 catch (SecurityException ignored) { /* Some providers grant temporary access only. */ }
             }
             addFiles(uris);

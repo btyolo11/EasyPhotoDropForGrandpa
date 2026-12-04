@@ -44,8 +44,8 @@ lipo -create "$work/receiver-arm64" "$work/receiver-x86_64" -output "$app/Conten
 for executable in "$app"/Contents/MacOS/*; do
     chmod 755 "$executable"
     lipo "$executable" -verify_arch arm64 x86_64
-    codesign --force --sign - --timestamp=none "$executable"
 done
+codesign --force --sign - --timestamp=none "$app/Contents/MacOS/photodrop-receiver"
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 ln -s /Applications "$staging/Applications"
