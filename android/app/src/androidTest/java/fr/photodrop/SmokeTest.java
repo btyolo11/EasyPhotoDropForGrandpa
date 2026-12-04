@@ -28,7 +28,7 @@ public class SmokeTest {
                 View root = activity.findViewById(android.R.id.content);
                 assertNotNull(button(root, "Choisir des photos ou vidéos"));
                 assertNotNull(button(root, "Sélectionner un album entier"));
-                Button send = button(root, "Envoyer au Mac");
+                Button send = button(root, "Envoyer à l’ordinateur");
                 assertNotNull(send);
                 assertFalse(send.isEnabled());
             });

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>PhotoDrop.ico</ApplicationIcon>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>PhotoDrop</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Logo.png" />
+    <Resource Include="PhotoDrop.ico" />
+  </ItemGroup>
+</Project>

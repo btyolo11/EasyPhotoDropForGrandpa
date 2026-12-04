@@ -45,7 +45,7 @@ final class PeerStore {
             .put("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
             .put("token", Base64.encodeToString(cipher.doFinal(peer.token().getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP));
         if (!preferences.edit().putString(peer.pin(), data.toString()).commit()) {
-            throw new java.io.IOException("Impossible de mémoriser ce Mac.");
+            throw new java.io.IOException("Impossible de mémoriser cet ordinateur.");
         }
     }
 

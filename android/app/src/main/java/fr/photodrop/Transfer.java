@@ -38,7 +38,7 @@ final class Transfer {
     private final ExecutorService queue = Executors.newSingleThreadExecutor();
     private final AtomicBoolean paused = new AtomicBoolean();
     private final AtomicBoolean cancelled = new AtomicBoolean();
-    private volatile Protocol.Mac endpoint;
+    private volatile Protocol.ReceiverEndpoint endpoint;
     private volatile PeerStore.Peer peer;
     private List<Uri> uris = List.of();
     private String id = "";
@@ -56,7 +56,7 @@ final class Transfer {
             JSONObject saved = new JSONObject(preferences.getString("queue", "{}"));
             peer = new PeerStore(context).get(saved.optString("pin"));
             if (peer != null) {
-                endpoint = new Protocol.Mac(saved.getString("name"), saved.getString("host"), saved.getInt("port"), peer.pin().substring(0, 24));
+                endpoint = new Protocol.ReceiverEndpoint(saved.getString("name"), saved.getString("host"), saved.getInt("port"), peer.pin().substring(0, 24));
                 id = saved.getString("id");
                 JSONArray entries = saved.getJSONArray("uris");
                 List<Uri> restored = new ArrayList<>();
@@ -74,17 +74,17 @@ final class Transfer {
     String details() { return details; }
     int percent() { return total == 0 ? 0 : (int) Math.min(100, received * 100 / total); }
 
-    void updateMac(List<Protocol.Mac> found) {
+    void updateReceiver(List<Protocol.ReceiverEndpoint> found) {
         PeerStore.Peer current = peer;
         if (current == null) return;
-        for (Protocol.Mac mac : found) if (current.pin().startsWith(mac.id())) endpoint = mac;
+        for (Protocol.ReceiverEndpoint mac : found) if (current.pin().startsWith(mac.id())) endpoint = mac;
     }
 
-    void resumeAt(Protocol.Mac mac) {
+    void resumeAt(Protocol.ReceiverEndpoint mac) {
         if (peer != null && (mac.id().isEmpty() || peer.pin().startsWith(mac.id()))) endpoint = mac;
     }
 
-    void start(Protocol.Mac mac, PeerStore.Peer trusted, List<Uri> selection) {
+    void start(Protocol.ReceiverEndpoint mac, PeerStore.Peer trusted, List<Uri> selection) {
         if (running || pending()) return;
         endpoint = mac;
         peer = trusted;
@@ -162,7 +162,7 @@ final class Transfer {
             received = 0;
             String decision = client().json("POST", "/v1/batch",
                 new JSONObject().put("id", id).put("files", manifest)).getString("decision");
-            status = "En attente de l’accord du Mac…";
+            status = "En attente de l’accord de l’ordinateur…";
             signal();
             while ("pending".equals(decision) && !paused.get()) {
                 Thread.sleep(1000);
@@ -170,7 +170,7 @@ final class Transfer {
             }
             if (paused.get()) throw new IOException("Transfert en pause.");
             if (!"accepted".equals(decision)) {
-                main.post(() -> finished(false, "Transfert refusé ou annulé sur le Mac"));
+                main.post(() -> finished(false, "Transfert refusé ou annulé sur l’ordinateur"));
                 return;
             }
             status = "Envoi vers " + endpoint.name();
@@ -204,7 +204,7 @@ final class Transfer {
                 main.post(() -> finished(false, "Transfert annulé"));
             } else {
                 String reason = error instanceof Protocol.RemoteException ? error.getMessage()
-                    : error instanceof javax.net.ssl.SSLException ? "L’identité du Mac a changé. Vérifie l’appairage."
+                    : error instanceof javax.net.ssl.SSLException ? "L’identité de l’ordinateur a changé. Vérifie l’appairage."
                     : error instanceof java.net.SocketException || error instanceof java.net.SocketTimeoutException
                     ? "Connexion interrompue. Vérifie le Wi-Fi et reprends l’envoi."
                     : error.getMessage() == null ? "Impossible de poursuivre l’envoi." : error.getMessage();
@@ -232,7 +232,7 @@ final class Transfer {
                     while (position < file.size()) {
                         long length = Math.min(Protocol.CHUNK, file.size() - position);
                         long newPosition = api.upload(path, input, position, length, paused).getLong("offset");
-                        if (newPosition != position + length) throw new IOException("Position inattendue sur le Mac.");
+                        if (newPosition != position + length) throw new IOException("Position inattendue sur l’ordinateur.");
                         position = newPosition;
                         progress.set(index, position);
                         traffic.addAndGet(index, length);
@@ -249,7 +249,7 @@ final class Transfer {
                 Thread.sleep(500L * (attempt + 1));
             }
         }
-        throw new IOException("Le Mac n’est plus disponible.");
+        throw new IOException("L’ordinateur n’est plus disponible.");
     }
 
     private static void skip(InputStream input, long remaining) throws IOException {
@@ -274,7 +274,7 @@ final class Transfer {
         double rate = sent / Math.max(0.1, (System.nanoTime() - start) / 1e9);
         if (rate > 0) {
             long seconds = (long) Math.ceil(Math.max(0, total - done) / rate);
-            details = done >= total ? "Vérification de l’intégrité sur le Mac…"
+            details = done >= total ? "Vérification de l’intégrité sur l’ordinateur…"
                 : String.format(Locale.FRANCE, "%.1f Mo/s · %d min %02d s restantes",
                     rate / 1_000_000, seconds / 60, seconds % 60);
         }

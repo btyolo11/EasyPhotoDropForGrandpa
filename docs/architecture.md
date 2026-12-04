@@ -4,10 +4,11 @@
 | --- | --- |
 | `android/` | Application Android Java et Gradle. Intent de partage, sélecteur de documents, MediaStore, Bonjour Android, coffre de clés et client HTTPS. |
 | `macos/` | Application SwiftUI et AppKit. Fenêtre, notifications, Bonjour, dossier de destination, barre de menus et ouverture de session. |
+| `windows/` | Interface WPF, zone de notification, ouverture de session, découverte DNS-SD de Windows et installateur autonome. |
 | `receiver/` | Réception HTTPS et API privée de contrôle. Stockage, validation, intégrité, reprise, appels concurrents et tests. |
 | `scripts/` | Assemblage du bundle Mac universel et de l’image disque sur macOS. |
 
-Le Mac lance le récepteur embarqué. Il publie son port dynamique via `_photodrop._tcp.local` et annonce les 24 premiers caractères hexadécimaux du SHA-256 du certificat dans son enregistrement TXT `id`. Android annonce sa présence via `_photodrop-tx._tcp.local`. Le socket Android de présence ne reçoit aucun fichier. Les annonces Bonjour et les noms sont indicatifs. L’identité cryptographique utilisée par les transferts vient du certificat TLS. Le réseau utilise IPv4 pour sa compatibilité avec les points d’accès et le repli manuel.
+L’application de bureau lance le même récepteur embarqué sur Windows et macOS. Il publie son port dynamique via `_photodrop._tcp.local` et annonce les 24 premiers caractères hexadécimaux du SHA-256 du certificat dans son enregistrement TXT `id`. Android annonce sa présence via `_photodrop-tx._tcp.local`. Le socket Android de présence ne reçoit aucun fichier. Les annonces Bonjour et les noms sont indicatifs. L’identité cryptographique utilisée par les transferts vient du certificat TLS. Le réseau utilise IPv4 pour sa compatibilité avec les points d’accès et le repli manuel.
 
 ## Appairage
 
@@ -31,10 +32,10 @@ Le Mac lance le récepteur embarqué. Il publie son port dynamique via `_photodr
 
 Le téléphone calcule la taille et le SHA-256 en lisant par blocs, puis rouvre la source en streaming pour l’envoyer. Deux fichiers peuvent partir en parallèle. Le récepteur limite les écritures concurrentes à quatre et refuse les écritures concurrentes vers la même partie. Une coupure laisse la partie disponible pour une reprise à la position mesurée. Un échec SHA-256 efface la mauvaise partie. Les fichiers sources doivent rester accessibles et stables le temps de l’envoi.
 
-Les données sont stockées dans `~/Library/Application Support/PhotoDrop` côté Mac et dans les données privées de l’application côté Android. Côté Mac, la publication des fichiers complets utilise une opération exclusive. Elle ne remplace jamais un fichier présent, même si un autre processus le crée pendant le transfert. Une collision de nom reçoit un suffixe. Un contenu dont la taille et le SHA-256 correspondent à un fichier du même dossier connu de PhotoDrop est signalé comme doublon. Le contenu d’un fichier qui porte le même nom est aussi vérifié. Les fichiers partiels sont séparés du dossier de réception et l’état est enregistré par remplacement atomique.
+Les données sont stockées dans `~/Library/Application Support/PhotoDrop` côté Mac et dans les données privées de l’application côté Android. Sur Windows, le récepteur stocke son état dans `%LOCALAPPDATA%\PhotoDrop\Receiver`. Sur les deux systèmes, la publication des fichiers complets utilise une opération exclusive. Elle ne remplace jamais un fichier présent, même si un autre processus le crée pendant le transfert. Une collision de nom reçoit un suffixe. Un contenu dont la taille et le SHA-256 correspondent à un fichier du même dossier connu de PhotoDrop est signalé comme doublon. Le contenu d’un fichier qui porte le même nom est aussi vérifié. Les fichiers partiels sont séparés du dossier de réception et l’état est enregistré par remplacement atomique.
 
 L’application ne fait pas d’analytique. Elle ne lance aucune requête Internet pour parvenir à un autre appareil. Les éventuels services de documents Android choisis dans le sélecteur relèvent du fournisseur sélectionné par l’utilisateur.
 
 ## Reprendre le développement
 
-Utilise Android Studio ou Gradle en ligne de commande. Pour macOS, ouvre les sources Swift dans Xcode ou utilise le script de compilation. Pour diagnostiquer la réception, consulte le rapport Go puis relance avec l’adresse manuelle afin d’isoler Bonjour. Avant de modifier le protocole, conserve la compatibilité des champs persistés ou ajoute une migration. Change le type Bonjour ou versionne le protocole lors d’une rupture volontaire.
+Utilise Android Studio ou Gradle en ligne de commande. Pour macOS, ouvre les sources Swift dans Xcode ou utilise le script de compilation. Pour Windows, utilise le SDK .NET 10 et Inno Setup ou le workflow GitHub Actions. Pour diagnostiquer la réception, consulte le rapport Go puis relance avec l’adresse manuelle afin d’isoler Bonjour. Avant de modifier le protocole, conserve la compatibilité des champs persistés ou ajoute une migration. Change le type Bonjour ou versionne le protocole lors d’une rupture volontaire.

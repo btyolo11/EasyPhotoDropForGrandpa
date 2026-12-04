@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -135,6 +136,9 @@ func safeName(name string) error {
 	if len(name) == 0 || len(name) > 240 || strings.TrimSpace(name) != name || strings.HasPrefix(name, ".") || strings.ContainsAny(name, "/\\:") {
 		return errName
 	}
+	if runtime.GOOS == "windows" && (!filepath.IsLocal(name) || strings.HasSuffix(name, ".") || strings.ContainsAny(name, `<>"|?*`)) {
+		return errName
+	}
 	for _, r := range name {
 		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) || r == unicode.ReplacementChar {
 			return errName
@@ -188,7 +192,7 @@ func (s *receiver) startPair(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if !now.Before(s.pairing) {
-		fail(w, 403, "Ouvre l’appairage sur le Mac.")
+		fail(w, 403, "Ouvre l’appairage sur l’ordinateur.")
 		return
 	}
 	if len(s.offers) >= 12 {

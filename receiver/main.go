@@ -125,7 +125,7 @@ func main() {
 		log.Fatal(err)
 	}
 	go func() { log.Fatal(remote.Serve(tls.NewListener(lan, config))) }()
-	// The pipe stays open while the macOS host is alive, including with its window closed.
+	// The pipe stays open while the desktop host is alive, including with its window closed.
 	go func() { var one [1]byte; _, _ = os.Stdin.Read(one[:]); os.Exit(0) }()
 	if err := desktop.Serve(local); err != nil {
 		log.Fatal(fmt.Errorf("service local : %w", err))

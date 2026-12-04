@@ -89,7 +89,7 @@ func (s *receiver) startBatch(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if open >= 20 {
-		fail(w, 429, "Trop de transferts ouverts sur le Mac.")
+		fail(w, 429, "Trop de transferts ouverts sur l’ordinateur.")
 		return
 	}
 	decision := "pending"
@@ -244,7 +244,7 @@ func (s *receiver) lockFile(w http.ResponseWriter, r *http.Request) (*batch, int
 	select {
 	case s.slots <- struct{}{}:
 	default:
-		fail(w, 429, "Le Mac reçoit déjà plusieurs fichiers.")
+		fail(w, 429, "L’ordinateur reçoit déjà plusieurs fichiers.")
 		return nil, 0, item{}, ""
 	}
 	s.uploads[p] = struct{}{}
@@ -278,12 +278,12 @@ func (s *receiver) writeChunk(w http.ResponseWriter, r *http.Request) {
 	}
 	out, err := os.OpenFile(p, os.O_CREATE|os.O_WRONLY, 0600)
 	if err != nil {
-		fail(w, 507, "Écriture impossible sur le Mac.")
+		fail(w, 507, "Écriture impossible sur l’ordinateur.")
 		return
 	}
 	defer out.Close()
 	if _, err = out.Seek(start, io.SeekStart); err != nil {
-		fail(w, 507, "Écriture impossible sur le Mac.")
+		fail(w, 507, "Écriture impossible sur l’ordinateur.")
 		return
 	}
 	n, err := io.CopyN(out, r.Body, r.ContentLength)
@@ -411,7 +411,7 @@ func (s *receiver) finishFile(w http.ResponseWriter, r *http.Request) {
 	}
 	hash, err := hashFile(p)
 	if err != nil {
-		fail(w, 507, "Lecture impossible sur le Mac.")
+		fail(w, 507, "Lecture impossible sur l’ordinateur.")
 		return
 	}
 	if hash != f.Hash {

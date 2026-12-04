@@ -1,0 +1,133 @@
+<Window x:Class="PhotoDrop.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="PhotoDrop" Icon="PhotoDrop.ico" Width="720" Height="700" MinWidth="550" MinHeight="460"
+    WindowStartupLocation="CenterScreen" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}"
+    FontFamily="Segoe UI" FontSize="14">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Canvas" Color="#EFF5FE"/>
+        <SolidColorBrush x:Key="Surface" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Ink" Color="#10223E"/>
+        <SolidColorBrush x:Key="Muted" Color="#526781"/>
+        <SolidColorBrush x:Key="Accent" Color="#135ADC"/>
+        <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="0,0,8,4"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Background" Value="{DynamicResource Accent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Padding="{TemplateBinding Padding}" CornerRadius="7"
+                                Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Accent}" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value=".84"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Chrome" Property="Opacity" Value=".40"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+            <Setter Property="CornerRadius" Value="13"/>
+            <Setter Property="Padding" Value="17"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="Title" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="24">
+        <Border Style="{StaticResource Panel}" DockPanel.Dock="Top">
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Click="ShowFolder">Ouvrir le dossier</Button>
+                <Image Source="Logo.png" Width="52" Height="52" DockPanel.Dock="Left" Margin="0,0,12,0"/>
+                <StackPanel>
+                    <TextBlock Text="PhotoDrop" FontSize="28" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="Connection" Text="Démarrage de la réception…" Foreground="{DynamicResource Muted}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <TextBlock x:Name="Problem" DockPanel.Dock="Top" Visibility="Collapsed" TextWrapping="Wrap" Margin="5,0,0,12"/>
+        <TabControl Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" BorderThickness="0">
+            <TabItem Header="Réception">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource Canvas}">
+                    <StackPanel Margin="14">
+                        <Border Style="{StaticResource Panel}">
+                            <StackPanel>
+                                <TextBlock Text="Connexion" Style="{StaticResource Title}"/>
+                                <TextBlock Text="Connecte ce PC et ton téléphone au même réseau." TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="PairButton" Click="OpenPair" IsEnabled="False">Appairer un téléphone</Button>
+                                    <Button x:Name="RetryButton" Click="Retry" Visibility="Collapsed">Relancer</Button>
+                                </StackPanel>
+                                <TextBlock x:Name="PairCode" Visibility="Collapsed" FontFamily="Consolas" FontSize="22" Margin="0,8,0,4"/>
+                                <TextBlock x:Name="NearbyPhones" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+                                <StackPanel x:Name="AddressesBox"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel x:Name="Requests"/>
+                        <Border Style="{StaticResource Panel}">
+                            <StackPanel>
+                                <TextBlock Text="Transferts en cours" Style="{StaticResource Title}"/>
+                                <StackPanel x:Name="ActiveTransfers"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Panel}">
+                            <StackPanel>
+                                <TextBlock Text="Reçus récemment" Style="{StaticResource Title}"/>
+                                <StackPanel x:Name="RecentFiles"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Historique">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource Canvas}">
+                    <StackPanel Margin="14">
+                        <Border Style="{StaticResource Panel}">
+                            <StackPanel>
+                                <TextBlock Text="Transferts" Style="{StaticResource Title}"/>
+                                <StackPanel x:Name="PastTransfers"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Panel}">
+                            <StackPanel>
+                                <TextBlock Text="Fichiers reçus" Style="{StaticResource Title}"/>
+                                <StackPanel x:Name="PastFiles"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Réglages">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource Canvas}">
+                    <StackPanel Margin="14">
+                        <Border Style="{StaticResource Panel}">
+                            <StackPanel>
+                                <TextBlock Text="Réception" Style="{StaticResource Title}"/>
+                                <CheckBox x:Name="Auto" Content="Accepter automatiquement les appareils de confiance" Click="SetAuto" Margin="0,0,0,11" Foreground="{DynamicResource Ink}"/>
+                                <CheckBox x:Name="LaunchOnLogin" Content="Ouvrir PhotoDrop à la connexion à Windows" Click="SetLogin" Margin="0,0,0,11" Foreground="{DynamicResource Ink}"/>
+                                <TextBlock x:Name="Destination" TextWrapping="Wrap" Margin="0,0,0,7" Foreground="{DynamicResource Muted}"/>
+                                <Button HorizontalAlignment="Left" Click="ChooseFolder">Changer le dossier de réception</Button>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Panel}">
+                            <StackPanel>
+                                <TextBlock Text="Appareils de confiance" Style="{StaticResource Title}"/>
+                                <StackPanel x:Name="TrustedPhones"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -336,7 +337,7 @@ func TestIdentityIsStableAndPrivate(t *testing.T) {
 		t.Fatal("identity changed")
 	}
 	info, err := os.Stat(filepath.Join(dir, "identity.pem"))
-	if err != nil || info.Mode().Perm() != 0600 {
+	if err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0600) {
 		t.Fatal("key is not private")
 	}
 }
@@ -365,5 +366,19 @@ func TestAlbumWithHundredsOfFiles(t *testing.T) {
 	snapshot := parsed[struct{ Batches []batchView }](t, f.desk("GET", "/snapshot", nil, 200))
 	if len(snapshot.Batches) != 1 || snapshot.Batches[0].Completed != count {
 		t.Fatal("état de l’album incohérent")
+	}
+}
+
+func TestWindowsReservedFilenames(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Win32 filename rules")
+	}
+	for _, name := range []string{"NUL", "con.jpg", "com1.txt", "foo.", "foo?.jpg"} {
+		if safeName(name) == nil {
+			t.Fatalf("reserved Windows name accepted: %s", name)
+		}
+	}
+	if err := safeName("photo été 2026.jpg"); err != nil {
+		t.Fatal(err)
 	}
 }

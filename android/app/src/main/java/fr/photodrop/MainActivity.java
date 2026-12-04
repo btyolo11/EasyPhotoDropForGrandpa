@@ -42,8 +42,8 @@ public final class MainActivity extends Activity {
     private final LinkedHashSet<Uri> selection = new LinkedHashSet<>();
     private final ExecutorService background = Executors.newSingleThreadExecutor();
     private final ExecutorService thumbnails = Executors.newFixedThreadPool(2);
-    private List<Protocol.Mac> nearby = List.of();
-    private Protocol.Mac chosen;
+    private List<Protocol.ReceiverEndpoint> nearby = List.of();
+    private Protocol.ReceiverEndpoint chosen;
     private boolean chosenManually;
     private Discovery discovery;
     private PeerStore peers;
@@ -62,9 +62,9 @@ public final class MainActivity extends Activity {
         transfer = Transfer.get(this);
         discovery = new Discovery(this, found -> {
             nearby = found;
-            transfer.updateMac(found);
+            transfer.updateReceiver(found);
             if (chosen != null && !chosen.id().isEmpty()) {
-                for (Protocol.Mac mac : found) if (mac.id().equals(chosen.id())) {
+                for (Protocol.ReceiverEndpoint mac : found) if (mac.id().equals(chosen.id())) {
                     chosen = mac;
                     chosenManually = false;
                     break;
@@ -140,9 +140,9 @@ public final class MainActivity extends Activity {
         title.setPadding(dp(12), 0, 0, 0);
         header.addView(title);
         content.addView(header);
-        add(content, label("Envoie tes fichiers vers ton Mac", 16, false, muted), 8);
+        add(content, label("Envoie tes fichiers vers ton ordinateur", 16, false, muted), 8);
 
-        LinearLayout deviceCard = panel(content, "Mac à proximité");
+        LinearLayout deviceCard = panel(content, "Ordinateurs à proximité");
         devices = vertical();
         deviceCard.addView(devices);
         add(deviceCard, button("Saisir une adresse IP", false, v -> manual()), 8);
@@ -164,7 +164,7 @@ public final class MainActivity extends Activity {
         }), 6);
 
         actions = panel(content, "Transfert");
-        send = button("Envoyer au Mac", true, v -> send());
+        send = button("Envoyer à l’ordinateur", true, v -> send());
         add(actions, send, 4);
         status = label("", 15, true, text);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -181,13 +181,13 @@ public final class MainActivity extends Activity {
             transfer.resume();
         });
         cancel = button("Annuler le transfert", false, v -> new AlertDialog.Builder(this)
-            .setTitle("Annuler le transfert ?").setMessage("Les fichiers déjà reçus restent sur le Mac.")
+            .setTitle("Annuler le transfert ?").setMessage("Les fichiers déjà reçus restent sur l’ordinateur.")
             .setNegativeButton("Retour", null).setPositiveButton("Annuler l’envoi", (d, w) -> transfer.cancel()).show());
         add(actions, pause, 6);
         add(actions, resume, 6);
         add(actions, cancel, 6);
         add(content, button("Historique", false, v -> showHistory()), 14);
-        add(content, button("Mac mémorisés", false, v -> managePeers()), 6);
+        add(content, button("Ordinateurs mémorisés", false, v -> managePeers()), 6);
         showDevices();
         showSelection();
         refreshTransfer();
@@ -255,7 +255,7 @@ public final class MainActivity extends Activity {
             add(devices, label("Recherche sur le réseau Wi-Fi…", 15, false, muted), 8);
         }
         boolean foundChosen = false;
-        for (Protocol.Mac mac : nearby) {
+        for (Protocol.ReceiverEndpoint mac : nearby) {
             boolean current = chosen != null && mac.id().equals(chosen.id());
             foundChosen |= current;
             boolean trusted = peers.get(mac.id()) != null;
@@ -271,7 +271,7 @@ public final class MainActivity extends Activity {
         }
         if (chosen != null && (foundChosen || chosenManually) && peers.get(chosen.id()) == null
                 && !pairing && !transfer.pending()) {
-            add(devices, button("Appairer ce Mac", false, v -> pairCode(chosen, List.of())), 8);
+            add(devices, button("Appairer cet ordinateur", false, v -> pairCode(chosen, List.of())), 8);
         }
         updateSendButton();
     }
@@ -310,7 +310,7 @@ public final class MainActivity extends Activity {
         boolean ready = !pairing && !transfer.pending() && chosen != null && !selection.isEmpty();
         send.setEnabled(ready);
         send.setAlpha(ready ? 1f : .52f);
-        send.setText(pairing ? "Appairage en cours…" : "Envoyer au Mac");
+        send.setText(pairing ? "Appairage en cours…" : "Envoyer à l’ordinateur");
     }
 
     private void refreshTransfer() {
@@ -429,14 +429,14 @@ public final class MainActivity extends Activity {
         address.setHint("192.168.1.12:54321");
         address.setSingleLine(true);
         address.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        new AlertDialog.Builder(this).setTitle("Adresse du Mac")
-            .setMessage("Recopie l’adresse et le port affichés dans PhotoDrop sur le Mac.")
+        new AlertDialog.Builder(this).setTitle("Adresse de l’ordinateur")
+            .setMessage("Recopie l’adresse et le port affichés dans PhotoDrop sur l’ordinateur.")
             .setView(address).setNegativeButton("Retour", null)
             .setPositiveButton("Sélectionner", (d, w) -> {
                 try {
                     String[] parts = address.getText().toString().trim().split(":", -1);
                     if (parts.length != 2) throw new IllegalArgumentException();
-                    chosen = new Protocol.Mac("Mac", parts[0], Integer.parseInt(parts[1]), "");
+                    chosen = new Protocol.ReceiverEndpoint("Ordinateur", parts[0], Integer.parseInt(parts[1]), "");
                     chosenManually = true;
                     showDevices();
                 } catch (RuntimeException invalid) { toast("Vérifie l’adresse IPv4 et le numéro de port."); }
@@ -445,7 +445,7 @@ public final class MainActivity extends Activity {
 
     private void send() {
         if (chosen == null || selection.isEmpty()) return;
-        Protocol.Mac mac = chosen;
+        Protocol.ReceiverEndpoint mac = chosen;
         List<Uri> files = List.copyOf(selection);
         PeerStore.Peer trusted = peers.get(mac.id());
         if (trusted != null) { start(mac, trusted, files); return; }
@@ -453,8 +453,8 @@ public final class MainActivity extends Activity {
             List<PeerStore.Peer> known = peers.list();
             List<String> labels = new ArrayList<>();
             for (PeerStore.Peer peer : known) labels.add(peer.name());
-            labels.add("Appairer un nouveau Mac");
-            new AlertDialog.Builder(this).setTitle("À quel Mac appartient cette adresse ?")
+            labels.add("Appairer un nouveà l’ordinateur");
+            new AlertDialog.Builder(this).setTitle("À quel ordinateur appartient cette adresse ?")
                 .setItems(labels.toArray(new String[0]), (d, index) -> {
                     if (index == known.size()) pairCode(mac, files);
                     else start(mac, known.get(index), files);
@@ -462,12 +462,12 @@ public final class MainActivity extends Activity {
         } else pairCode(mac, files);
     }
 
-    private void pairCode(Protocol.Mac mac, List<Uri> files) {
+    private void pairCode(Protocol.ReceiverEndpoint mac, List<Uri> files) {
         EditText code = new EditText(this);
-        code.setHint("Code affiché sur le Mac");
+        code.setHint("Code affiché sur l’ordinateur");
         code.setSingleLine(true);
-        new AlertDialog.Builder(this).setTitle("Appairer le Mac")
-            .setMessage("Sur le Mac, clique sur « Appairer un téléphone », puis recopie le code de 20 caractères.")
+        new AlertDialog.Builder(this).setTitle("Appairer l’ordinateur")
+            .setMessage("Sur l’ordinateur, clique sur « Appairer un téléphone », puis recopie le code de 20 caractères.")
             .setView(code).setNegativeButton("Retour", null)
             .setPositiveButton("Vérifier", (d, w) -> {
                 String pin = Protocol.cleanCode(code.getText().toString());
@@ -478,18 +478,18 @@ public final class MainActivity extends Activity {
             }).show();
     }
 
-    private void pair(Protocol.Mac mac, String pin, List<Uri> files) {
+    private void pair(Protocol.ReceiverEndpoint mac, String pin, List<Uri> files) {
         AlertDialog[] waiting = new AlertDialog[1];
         var stopped = new java.util.concurrent.atomic.AtomicBoolean();
         try {
             Protocol connection = new Protocol(mac, pin, null);
             JSONObject offer = connection.json("POST", "/v1/pair", new JSONObject().put("name", deviceName()));
             String full = connection.fingerprint;
-            if (full == null || (!mac.id().isEmpty() && !full.startsWith(mac.id()))) throw new IOException("Identité du Mac différente de celle annoncée.");
+            if (full == null || (!mac.id().isEmpty() && !full.startsWith(mac.id()))) throw new IOException("Identité de l’ordinateur différente de celle annoncée.");
             String confirmation = offer.getString("code").toUpperCase(Locale.ROOT);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) { stopped.set(true); return; }
-                waiting[0] = new AlertDialog.Builder(this).setTitle("Vérifie sur le Mac")
+                waiting[0] = new AlertDialog.Builder(this).setTitle("Vérifie sur l’ordinateur")
                     .setMessage("Accepte la demande qui affiche ce code\n\n" + confirmation)
                     .setNegativeButton("Annuler", (d, w) -> stopped.set(true))
                     .setOnCancelListener(d -> stopped.set(true)).show();
@@ -501,7 +501,7 @@ public final class MainActivity extends Activity {
                 JSONObject result = poll.json("GET", "/v1/pair", null);
                 if (stopped.get()) break;
                 String decision = result.getString("decision");
-                if ("refused".equals(decision)) throw new IOException("Appairage refusé sur le Mac.");
+                if ("refused".equals(decision)) throw new IOException("Appairage refusé sur l’ordinateur.");
                 if ("accepted".equals(decision)) {
                     PeerStore.Peer peer = new PeerStore.Peer(full, result.getString("token"), mac.name());
                     peers.save(peer);
@@ -509,15 +509,15 @@ public final class MainActivity extends Activity {
                         if (isFinishing() || isDestroyed()) return;
                         if (waiting[0] != null) waiting[0].dismiss();
                         pairing = false;
-                        chosen = new Protocol.Mac(mac.name(), mac.host(), mac.port(), full.substring(0, 24));
+                        chosen = new Protocol.ReceiverEndpoint(mac.name(), mac.host(), mac.port(), full.substring(0, 24));
                         showDevices();
-                        if (files.isEmpty()) toast("Mac appairé.");
+                        if (files.isEmpty()) toast("Ordinateur appairé.");
                         else start(chosen, peer, files);
                     });
                     return;
                 }
             }
-            if (!stopped.get()) throw new IOException("Appairage expiré. Rouvre-le sur le Mac.");
+            if (!stopped.get()) throw new IOException("Appairage expiré. Rouvre-le sur l’ordinateur.");
             runOnUiThread(() -> { pairing = false; showDevices(); });
         } catch (Exception error) {
             runOnUiThread(() -> {
@@ -525,14 +525,14 @@ public final class MainActivity extends Activity {
                 if (waiting[0] != null) waiting[0].dismiss();
                 pairing = false;
                 showDevices();
-                toast(error instanceof javax.net.ssl.SSLException ? "Ce code ne correspond pas au Mac."
+                toast(error instanceof javax.net.ssl.SSLException ? "Ce code ne correspond pas à l’ordinateur."
                     : error instanceof Protocol.RemoteException ? error.getMessage()
                     : "Appairage interrompu. Vérifie l’adresse, le code et le Wi-Fi.");
             });
         }
     }
 
-    private void start(Protocol.Mac mac, PeerStore.Peer peer, List<Uri> files) {
+    private void start(Protocol.ReceiverEndpoint mac, PeerStore.Peer peer, List<Uri> files) {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             && !getPreferences(MODE_PRIVATE).getBoolean("notification_asked", false)) {
             getPreferences(MODE_PRIVATE).edit().putBoolean("notification_asked", true).apply();
@@ -551,11 +551,11 @@ public final class MainActivity extends Activity {
 
     private void managePeers() {
         List<PeerStore.Peer> saved = peers.list();
-        var dialog = new AlertDialog.Builder(this).setTitle("Mac mémorisés").setNegativeButton("Fermer", null);
-        if (saved.isEmpty()) dialog.setMessage("Aucun Mac appairé.");
+        var dialog = new AlertDialog.Builder(this).setTitle("Ordinateurs mémorisés").setNegativeButton("Fermer", null);
+        if (saved.isEmpty()) dialog.setMessage("Aucun ordinateur appairé.");
         else dialog.setItems(saved.stream().map(PeerStore.Peer::name).toArray(String[]::new), (d, which) ->
-            new AlertDialog.Builder(this).setTitle("Oublier ce Mac ?")
-                .setMessage("Pour révoquer également l’accès côté Mac, retire le téléphone de la liste des appareils de confiance sur le Mac.")
+            new AlertDialog.Builder(this).setTitle("Oublier cet ordinateur ?")
+                .setMessage("Pour révoquer également l’accès côté ordinateur, retire le téléphone de la liste des appareils de confiance sur l’ordinateur.")
                 .setNegativeButton("Retour", null).setPositiveButton("Oublier", (confirm, index) -> {
                     peers.remove(saved.get(which).pin());
                     showDevices();

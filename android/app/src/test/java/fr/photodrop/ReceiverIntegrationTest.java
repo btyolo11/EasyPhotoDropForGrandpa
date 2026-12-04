@@ -40,7 +40,7 @@ public class ReceiverIntegrationTest {
         Process receiver = command.start();
         try (BufferedReader startup = new BufferedReader(new InputStreamReader(receiver.getInputStream(), StandardCharsets.UTF_8))) {
             JSONObject addresses = new JSONObject(startup.readLine());
-            var mac = new Protocol.Mac("Mac de test", "127.0.0.1", addresses.getInt("lan"), addresses.getString("id"));
+            var mac = new Protocol.ReceiverEndpoint("Mac de test", "127.0.0.1", addresses.getInt("lan"), addresses.getString("id"));
             Control desk = new Control(addresses.getInt("local"), controlToken);
             String pairingCode = desk.json("/pair/open", new JSONObject()).getString("code");
             assertEquals(20, pairingCode.length());

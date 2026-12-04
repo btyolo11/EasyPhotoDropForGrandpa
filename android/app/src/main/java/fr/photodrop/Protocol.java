@@ -22,9 +22,9 @@ import javax.net.ssl.X509TrustManager;
 
 final class Protocol {
     static final int CHUNK = 8 * 1024 * 1024;
-    record Mac(String name, String host, int port, String id) {
-        Mac {
-            if (!validIPv4(host) || port < 1 || port > 65535) throw new IllegalArgumentException("Adresse du Mac invalide.");
+    record ReceiverEndpoint(String name, String host, int port, String id) {
+        ReceiverEndpoint {
+            if (!validIPv4(host) || port < 1 || port > 65535) throw new IllegalArgumentException("Adresse de l’ordinateur invalide.");
         }
     }
     static final class RemoteException extends IOException {
@@ -32,13 +32,13 @@ final class Protocol {
         RemoteException(int status, String message) { super(message); this.status = status; }
     }
 
-    private final Mac mac;
+    private final ReceiverEndpoint mac;
     private final String token;
     private final SSLSocketFactory sockets;
     volatile String fingerprint;
 
-    Protocol(Mac mac, String pin, String token) throws Exception {
-        if (!pin.matches("[0-9a-f]{20}|[0-9a-f]{64}")) throw new IOException("Code du Mac invalide.");
+    Protocol(ReceiverEndpoint mac, String pin, String token) throws Exception {
+        if (!pin.matches("[0-9a-f]{20}|[0-9a-f]{64}")) throw new IOException("Code de l’ordinateur invalide.");
         this.mac = mac;
         this.token = token;
         SSLContext ssl = SSLContext.getInstance("TLSv1.3");
@@ -48,12 +48,12 @@ final class Protocol {
             }
             @Override public void checkServerTrusted(X509Certificate[] chain, String method) throws CertificateException {
                 try {
-                    if (chain == null || chain.length != 1) throw new CertificateException("Identité du Mac absente.");
+                    if (chain == null || chain.length != 1) throw new CertificateException("Identité de l’ordinateur absente.");
                     chain[0].checkValidity();
                     String full = hex(MessageDigest.getInstance("SHA-256").digest(chain[0].getEncoded()));
                     byte[] expected = pin.getBytes(StandardCharsets.US_ASCII);
                     byte[] received = full.substring(0, pin.length()).getBytes(StandardCharsets.US_ASCII);
-                    if (!MessageDigest.isEqual(expected, received)) throw new CertificateException("Le code ne correspond pas à ce Mac.");
+                    if (!MessageDigest.isEqual(expected, received)) throw new CertificateException("Le code ne correspond pas à cet ordinateur.");
                     fingerprint = full;
                 } catch (java.security.GeneralSecurityException error) { throw new CertificateException(error); }
             }
@@ -116,12 +116,12 @@ final class Protocol {
                     }
                     try { value = new JSONObject(bytes.toString("UTF-8")); }
                     catch (org.json.JSONException invalid) {
-                        if (status < 400) throw new IOException("Ce Mac ne répond pas avec PhotoDrop.", invalid);
+                        if (status < 400) throw new IOException("Cet ordinateur ne répond pas avec PhotoDrop.", invalid);
                     }
                 }
             }
             if (status < 200 || status >= 300) throw new RemoteException(status,
-                value.optString("error", "Réponse du Mac inattendue (" + status + ")."));
+                value.optString("error", "Réponse de l’ordinateur inattendue (" + status + ")."));
             return value;
         } finally { conn.disconnect(); }
     }

@@ -5,3 +5,5 @@
 *.jks
 *.keystore
 .DS_Store
+/windows/bin/
+/windows/obj/

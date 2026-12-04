@@ -20,8 +20,8 @@ final class Discovery {
     static final String SENDER = "_photodrop-tx._tcp.";
     private final NsdManager nsd;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final Consumer<List<Protocol.Mac>> update;
-    private final Map<String, Protocol.Mac> results = new LinkedHashMap<>();
+    private final Consumer<List<Protocol.ReceiverEndpoint>> update;
+    private final Map<String, Protocol.ReceiverEndpoint> results = new LinkedHashMap<>();
     private final Map<String, NsdManager.ServiceInfoCallback> subscriptions = new LinkedHashMap<>();
     private final ArrayDeque<NsdServiceInfo> queue = new ArrayDeque<>();
     private NsdManager.DiscoveryListener discovery;
@@ -29,7 +29,7 @@ final class Discovery {
     private java.net.ServerSocket presence;
     private boolean resolving;
 
-    Discovery(Context context, Consumer<List<Protocol.Mac>> update) {
+    Discovery(Context context, Consumer<List<Protocol.ReceiverEndpoint>> update) {
         this.nsd = context.getSystemService(NsdManager.class);
         this.update = update;
     }
@@ -171,7 +171,7 @@ final class Discovery {
         for (InetAddress host : addresses) {
             if (!(host instanceof Inet4Address) || host.isLoopbackAddress()) continue;
             try {
-                results.put(info.getServiceName(), new Protocol.Mac(info.getServiceName(), host.getHostAddress(), info.getPort(), id));
+                results.put(info.getServiceName(), new Protocol.ReceiverEndpoint(info.getServiceName(), host.getHostAddress(), info.getPort(), id));
                 update.accept(List.copyOf(results.values()));
             } catch (IllegalArgumentException ignored) {}
             return;

@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          value=0.1.0
+          value=0.2.0
           if [[ "$REF_TYPE" == tag ]]; then
             [[ "$REF_NAME" =~ ^v(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$ ]] || {
               echo 'Utilise une étiquette au format v1.2.3.' >&2
@@ -143,9 +143,67 @@ jobs:
           path: dist/PhotoDrop.dmg
           if-no-files-found: error
 
+  windows:
+    runs-on: windows-2025
+    needs: version
+    env:
+      PHOTODROP_VERSION: ${{ needs.version.outputs.name }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - name: Tester le moteur de réception sous Windows
+        working-directory: receiver
+        run: go test -v ./...
+      - name: Compiler l’application et le moteur
+        shell: pwsh
+        run: |
+          dotnet publish windows/PhotoDrop.csproj -c Release -r win-x64 --self-contained true -p:Version=$env:PHOTODROP_VERSION -o dist/windows
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Push-Location receiver
+          go build -trimpath -o ../dist/windows/photodrop-receiver.exe .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Pop-Location
+      - name: Construire l’installateur Windows
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          & $iscc "/DAppVersion=$env:PHOTODROP_VERSION" windows/PhotoDrop.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Vérifier l’installation et la fenêtre
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'PhotoDrop installed'
+          $installer = Start-Process dist/PhotoDrop-Setup.exe -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$target`"") -PassThru -Wait
+          if ($installer.ExitCode) { throw "Échec installateur ($($installer.ExitCode))." }
+          $app = Start-Process (Join-Path $target 'PhotoDrop.exe') -ArgumentList '--smoke-test' -PassThru
+          if (!$app.WaitForExit(30000)) { $app.Kill(); throw 'Le test Windows a dépassé le délai.' }
+          if ($app.ExitCode) {
+            Get-Content (Join-Path $env:TEMP 'photodrop-smoke-error.txt') -ErrorAction SilentlyContinue
+            throw "Test Windows en échec ($($app.ExitCode))."
+          }
+          $uninstall = Start-Process (Join-Path $target 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru -Wait
+          if ($uninstall.ExitCode) { throw 'Échec de la désinstallation.' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhotoDrop-Windows
+          path: dist/PhotoDrop-Setup.exe
+          if-no-files-found: error
+
+
   release:
     if: github.ref_type == 'tag' && github.event_name != 'pull_request'
-    needs: [android, receiver, macos]
+    needs: [android, receiver, macos, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -163,11 +221,11 @@ jobs:
         run: |
           set -euo pipefail
           if existing="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null)"; then
-            for file in dist/PhotoDrop.apk dist/PhotoDrop.dmg; do
+            for file in dist/PhotoDrop.apk dist/PhotoDrop.dmg dist/PhotoDrop-Setup.exe; do
               if ! grep -Fxq "${file##*/}" <<< "$existing"; then
                 gh release upload "$TAG" "$file"
               fi
             done
           else
-            gh release create "$TAG" --verify-tag --title "PhotoDrop $TAG" --generate-notes dist/PhotoDrop.apk dist/PhotoDrop.dmg
+            gh release create "$TAG" --verify-tag --title "PhotoDrop $TAG" --generate-notes dist/PhotoDrop.apk dist/PhotoDrop.dmg dist/PhotoDrop-Setup.exe
           fi
