@@ -1,24 +1,23 @@
-# Rapport de validation
-
-## Exécuté dans Codex Cloud (Linux)
+# Rapport de validation de PhotoDrop v0.1.0
 
 | Vérification | Résultat |
 | --- | --- |
-| Tests Go avec détecteur de courses | Réussis. |
-| Appairage HTTPS | Certificat épinglé accepté, refus de certificat inconnu, fenêtre d’appairage obligatoire, demande refusée et autorisation révoquée. |
+| Moteur Go sur Linux et macOS | Sept tests réussis, avec le détecteur de courses. |
+| Appairage et authentification HTTPS | Certificat épinglé accepté, refus de certificat inconnu, fenêtre d’appairage obligatoire, demande refusée et autorisation révoquée. |
 | Autorisations de réception | Blocage avant accord, contrôle local authentifié, rejet des noms dangereux. |
 | Reprise | Coupure au milieu d’un bloc, redémarrage du moteur, reprise à la position confirmée, conservation de la date de modification. |
 | Intégrité et doublons | SHA-256 incorrect détecté, partie supprimée, doublon signalé, fichier existant préservé. |
 | Streaming et concurrence | Deux envois parallèles, échantillons de 40 Mio et 8 Mio. |
 | Album | 250 fichiers reçus dans la même opération. |
-| Client Java et moteur Go | Deux tests unitaires Java réussis. Test d’intégration réussi avec les deux implémentations sur une vraie connexion TLS en boucle locale. |
-| Identité Mac | Empreinte conservée après redémarrage et clé privée en mode `0600`. |
-| APK Android | Compilation avec le SDK Android 36 et signature de développement vérifiée par `apksigner`. |
+| Client Android Java | Deux tests unitaires et un test d’intégration réussis. Le client et le récepteur ont échangé le fichier sur une connexion TLS en boucle locale. |
+| Émulateur Android 15 | Trois tests réussis. Écran d’accueil et bouton d’envoi, intégration au menu Partager, enregistrement et découverte Bonjour. |
+| Identité Mac | Empreinte conservée après redémarrage du moteur et clé privée en mode `0600`. |
+| APK Android | Analyse statique Gradle, compilation et signature de développement vérifiée par `apksigner`. |
+| DMG macOS | Binaire d’application et récepteur en arm64 et x86_64, signature ad hoc vérifiée, image disque contrôlée par `hdiutil`. |
+| Publication | Les deux fichiers figurent dans la version v0.1.0. Leur taille et leur SHA-256 correspondent aux données publiées par GitHub. |
 
-## À exécuter sur un environnement adapté
+[Compilation et publication](https://github.com/btyolo11/PhotoDrop/actions/runs/47431553297) · [Tests Android sur émulateur](https://github.com/btyolo11/PhotoDrop/actions/runs/47431457378)
 
-- Les tests instrumentés Android vérifient l’écran d’accueil, le contrat de partage et l’enregistrement puis la découverte Bonjour. Le test Bonjour exige un Android ou un émulateur configuré pour le réseau local.
-- Sur macOS, le workflow doit compiler le Swift et le récepteur pour Intel et Apple Silicon, contrôler les deux exécutables avec `lipo`, contrôler la signature du bundle et vérifier l’image disque avec `hdiutil`.
-- Vérification sur appareils physiques attendue. Tester le Galaxy A35 ou S24 Ultra avec un Mac, partager un album de la Galerie Samsung, vérifier les métadonnées GPS d’une photo autorisée, interrompre un gros transfert et observer la reprise. Tester séparément un partage de connexion, la fermeture de fenêtre macOS, les permissions et l’ouverture automatique de session.
+## Vérifications sur appareils physiques
 
-Aucun essai sur un Samsung ou Mac physique n’a été réalisé pendant cette livraison. Le DMG exige un exécuteur macOS avec Xcode.
+Il reste à tester le Galaxy A35 ou le S24 Ultra avec un Mac sur un réseau réel. Le parcours à vérifier comprend le partage depuis Galerie Samsung, les autorisations de fichiers et de notifications, la conservation des données GPS lorsque les originaux sont accessibles, la reprise après coupure Wi-Fi et le partage de connexion. Sur Mac, vérifier aussi la réception lorsque la fenêtre est fermée et l’ouverture automatique de session. La compilation universelle confirme que les deux architectures sont incluses. Le lancement sur un Mac Intel physique reste à vérifier.
