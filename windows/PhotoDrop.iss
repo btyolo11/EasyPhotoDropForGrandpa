@@ -30,8 +30,12 @@ Source: "..\dist\windows\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdi
 [Icons]
 Name: "{autoprograms}\PhotoDrop"; Filename: "{app}\PhotoDrop.exe"
 
-[Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "PhotoDrop"; Flags: uninsdeletevalue
+[Code]
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+    RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'PhotoDrop');
+end;
 
 [Run]
 Filename: "{app}\PhotoDrop.exe"; Description: "Ouvrir PhotoDrop"; Flags: nowait postinstall skipifsilent

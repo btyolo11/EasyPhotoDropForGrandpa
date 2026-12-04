@@ -50,6 +50,8 @@ public partial class App : Application
                 throw new IOException("État initial du récepteur invalide.");
             var pairing = await receiver.Request<System.Collections.Generic.Dictionary<string, string>>("/pair/open", new { });
             if (pairing["code"].Length != 20) throw new IOException("Code d’appairage invalide.");
+            using var discovery = new LanDiscovery();
+            if (!await discovery.Start(info)) throw new IOException("Windows a refusé la publication Bonjour.");
             exitCode = 0;
         }
         catch (Exception error)

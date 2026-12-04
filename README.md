@@ -10,7 +10,7 @@ PhotoDrop envoie les photos, vidéos et fichiers d’un téléphone Android vers
 
 ## Télécharger et installer
 
-Les installateurs sont joints aux [versions GitHub](https://github.com/btyolo11/PhotoDrop/releases) après compilation réussie d’une version. Pour tester une compilation intermédiaire, ouvre [GitHub Actions](https://github.com/btyolo11/PhotoDrop/actions), sélectionne un passage réussi de **Compiler PhotoDrop** et télécharge les archives **PhotoDrop-Android** , **PhotoDrop-macOS** et **PhotoDrop-Windows** dans **Artifacts**. GitHub peut demander de se connecter pour télécharger ces archives.
+Les installateurs sont joints aux [versions GitHub](https://github.com/btyolo11/PhotoDrop/releases) après compilation réussie d’une version. Pour tester une compilation intermédiaire, ouvre [GitHub Actions](https://github.com/btyolo11/PhotoDrop/actions), sélectionne un passage réussi de **Compiler PhotoDrop** et télécharge les archives **PhotoDrop-Android**, **PhotoDrop-macOS** et **PhotoDrop-Windows** dans **Artifacts**. GitHub peut demander de se connecter pour télécharger ces archives.
 
 1. Sur le Samsung, télécharge l’APK sur le téléphone. Ouvre-le depuis **Mes fichiers**. Si Android demande l’autorisation d’installer depuis cette source, suis le dialogue du téléphone. L’autorisation s’applique à l’application qui ouvre l’APK.
 2. Sur le Mac, ouvre le DMG et glisse **PhotoDrop** dans **Applications**. Ouvre PhotoDrop depuis ce dossier. Autorise l’accès au réseau local si macOS le demande. Le dossier par défaut est **Téléchargements/PhotoDrop**.
@@ -18,7 +18,7 @@ Les installateurs sont joints aux [versions GitHub](https://github.com/btyolo11/
 
 ## Tester sur Windows
 
-Télécharge `PhotoDrop-Setup.exe` dans les versions GitHub et exécute-le sur ton PC. L’installateur est autonome, installe PhotoDrop pour ta session et utilise une signature de développement non certifiée par un éditeur. Si le pare-feu Windows te demande une autorisation de réseau, sélectionne uniquement le réseau privé que tu utilises pour le test. Le dossier par défaut est **Téléchargements → PhotoDrop**.
+Télécharge `PhotoDrop-Setup.exe` dans les versions GitHub et exécute-le sur ton PC. L’installateur est autonome, installe PhotoDrop pour ta session et est une version de test sans signature Authenticode. Si le pare-feu Windows te demande une autorisation de réseau, sélectionne uniquement le réseau privé que tu utilises pour le test. Le dossier par défaut est **Téléchargements → PhotoDrop**.
 
 Ouvre PhotoDrop simultanément sur le Samsung et sur le PC. Le PC apparaît sous **Ordinateurs à proximité**. Si la découverte est indisponible, saisis l’adresse IPv4 et le port affichés côté Windows dans **Saisir une adresse IP** sur Android. L’APK v0.2.0 emploie les libellés « Ordinateur ». L’APK v0.1.0 utilise déjà le même protocole et affichera encore des libellés « Mac ».
 
