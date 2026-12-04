@@ -21,3 +21,16 @@
 ## Vérifications sur appareils physiques
 
 Il reste à tester le Galaxy A35 ou le S24 Ultra avec un Mac sur un réseau réel. Le parcours à vérifier comprend le partage depuis Galerie Samsung, les autorisations de fichiers et de notifications, la conservation des données GPS lorsque les originaux sont accessibles, la reprise après coupure Wi-Fi et le partage de connexion. Sur Mac, vérifier aussi la réception lorsque la fenêtre est fermée et l’ouverture automatique de session. La compilation universelle confirme que les deux architectures sont incluses. Le lancement sur un Mac Intel physique reste à vérifier.
+
+## Récepteur Windows v0.2.0
+
+| Vérification | Résultat |
+| --- | --- |
+| Moteur Windows x64 | Tests réussis sur une machine virtuelle Windows. Appairage, authentification, intégrité, reprise, traitement parallèle, doublons, refus des noms réservés Windows et lot de 250 fichiers. |
+| Installateur Windows | Installation silencieuse réussie, démarrage de l’exécutable installé, fenêtre WPF chargée et désinstallation réussie. |
+| Découverte Windows | Publication DNS-SD confirmée par Windows pendant le test de l’application installée. |
+| Android et macOS | Compilation réussie et tests de régression réussis dans les workflows GitHub Actions. |
+
+Le parcours complet entre un Samsung physique et un PC Windows sur le même Wi-Fi reste à vérifier. L’application Windows affiche aussi son adresse IPv4 et son port pour une connexion manuelle.
+
+[Tests et compilation de la version Windows](https://github.com/btyolo11/PhotoDrop/actions/runs/47433877090) · [Tests Android avec les libellés multiplateformes](https://github.com/btyolo11/PhotoDrop/actions/runs/47433440434)
