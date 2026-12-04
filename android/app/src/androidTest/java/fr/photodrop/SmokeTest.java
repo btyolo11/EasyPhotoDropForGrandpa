@@ -14,7 +14,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.net.ServerSocket;
-import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -53,7 +52,7 @@ public class SmokeTest {
             info.setServiceType(Discovery.RECEIVER);
             info.setServiceName("PhotoDrop test réseau");
             info.setPort(socket.getLocalPort());
-            info.setAttribute("id", id.getBytes(StandardCharsets.US_ASCII));
+            info.setAttribute("id", id);
             CountDownLatch registered = new CountDownLatch(1);
             AtomicReference<Integer> error = new AtomicReference<>();
             NsdManager.RegistrationListener advertiser = new NsdManager.RegistrationListener() {
