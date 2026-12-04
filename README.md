@@ -30,7 +30,7 @@ Fermer la fenêtre Windows laisse PhotoDrop actif. Double-clique sur l’icône 
 2. Sur le Samsung, sélectionne des fichiers dans PhotoDrop ou dans **Galerie → Partager → PhotoDrop**. L’option **Sélectionner un album entier** ajoute les photos et vidéos auxquelles Android a donné accès.
 3. Dans PhotoDrop sur le Samsung, choisis le PC ou le Mac, puis touche **Envoyer à l’ordinateur**.
 4. Au premier envoi, clique d’abord sur **Appairer un téléphone** sur l’ordinateur. Tu peux aussi toucher **Appairer cet ordinateur** sur le téléphone avant de choisir des fichiers. Recopie le code de 20 caractères sur le téléphone, puis compare le second code affiché sur les deux appareils et accepte l’appairage sur le Mac.
-5. Accepte l’envoi sur le Mac. Dans **Réglages**, tu peux activer l’acceptation automatique des futurs envois issus des téléphones appairés.
+5. Accepte l’envoi sur l’ordinateur. Dans **Réglages**, tu peux activer l’acceptation automatique des futurs envois issus des téléphones appairés.
 
 La barre de menus du Mac permet d’ouvrir PhotoDrop ou de quitter la réception. Fermer la fenêtre laisse la réception active. Dans les réglages, tu peux choisir un dossier, activer les notifications, ouvrir l’app à la connexion et retirer un téléphone de confiance.
 

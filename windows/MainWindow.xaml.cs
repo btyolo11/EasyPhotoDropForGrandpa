@@ -5,6 +5,8 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -18,6 +20,7 @@ namespace PhotoDrop;
 
 public partial class MainWindow : Window
 {
+    private static readonly SemaphoreSlim ThumbnailSlots = new(2);
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private readonly Receiver receiver = new();
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -217,25 +220,30 @@ public partial class MainWindow : Window
                     return Task.CompletedTask;
                 });
                 var row = Row($"{Path.GetFileName(file.Path)} · {Bytes(file.Size)}{(file.Duplicate ? " · Doublon" : "")}", show);
-                ImageSource? source = Thumbnail(file.Path);
-                if (source != null)
-                {
-                    var image = new Image { Source = source, Width = 36, Height = 36, Margin = new Thickness(0, 0, 8, 0) };
-                    DockPanel.SetDock(image, Dock.Left);
-                    row.Children.Insert(1, image);
-                }
+                var image = new Image { Width = 36, Height = 36, Margin = new Thickness(0, 0, 8, 0) };
+                DockPanel.SetDock(image, Dock.Left);
+                row.Children.Insert(1, image);
+                _ = LoadThumbnail(image, file.Path);
                 panel.Children.Add(row);
             }
             if (files.Length == 0) panel.Children.Add(Label("Aucun fichier reçu."));
         });
     }
 
+    private static async Task LoadThumbnail(Image target, string path)
+    {
+        await ThumbnailSlots.WaitAsync();
+        try { target.Source = await Task.Run(() => Thumbnail(path)); }
+        finally { ThumbnailSlots.Release(); }
+    }
+
     private static ImageSource? Thumbnail(string path)
     {
         string extension = Path.GetExtension(path).ToLowerInvariant();
-        if (extension is not (".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".webp")) return null;
         try
         {
+            if (extension is ".mp4" or ".mov" or ".mkv" or ".avi" or ".heic") return ShellThumbnail.Read(path);
+            if (extension is not (".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".webp")) return null;
             using var stream = File.OpenRead(path);
             var image = new BitmapImage();
             image.BeginInit();
@@ -246,7 +254,7 @@ public partial class MainWindow : Window
             image.Freeze();
             return image;
         }
-        catch (Exception error) when (error is IOException or NotSupportedException or ArgumentException) { return null; }
+        catch (Exception error) when (error is IOException or NotSupportedException or ArgumentException or COMException or InvalidOperationException) { return null; }
     }
 
     private void RefreshPanel(StackPanel panel, string key, Action render)
