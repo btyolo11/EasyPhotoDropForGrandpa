@@ -67,7 +67,9 @@ jobs:
           go build -o "$RUNNER_TEMP/photodrop-receiver-test" .
           echo "PHOTODROP_RECEIVER_TEST_BIN=$RUNNER_TEMP/photodrop-receiver-test" >> "$GITHUB_ENV"
       - name: Installer le SDK Android
-        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
       - name: Configurer la signature
         if: github.event_name != 'pull_request'
         env:

@@ -340,3 +340,30 @@ func TestIdentityIsStableAndPrivate(t *testing.T) {
 		t.Fatal("key is not private")
 	}
 }
+
+func TestAlbumWithHundredsOfFiles(t *testing.T) {
+	f := setup(t)
+	f.token = f.pair(true)
+	f.desk("POST", "/settings", map[string]bool{"auto": true}, 200)
+	const count = 250
+	files := make([]item, count)
+	for i := range files {
+		content := []byte(fmt.Sprintf("Original %03d", i))
+		files[i] = item{Name: fmt.Sprintf("Photo %03d.jpg", i), Size: int64(len(content)), Hash: digest(content)}
+	}
+	id := f.batch(files...)
+	for i := range files {
+		content := []byte(fmt.Sprintf("Original %03d", i))
+		path := fmt.Sprintf("/v1/batch/%s/file/%d", id, i)
+		f.request("PUT", path, f.token, bytes.NewReader(content), 0, 200)
+		f.request("POST", path, f.token, nil, 0, 200)
+	}
+	output, err := os.ReadDir(f.folder)
+	if err != nil || len(output) != count {
+		t.Fatalf("album incomplet : %d fichiers, %v", len(output), err)
+	}
+	snapshot := parsed[struct{ Batches []batchView }](t, f.desk("GET", "/snapshot", nil, 200))
+	if len(snapshot.Batches) != 1 || snapshot.Batches[0].Completed != count {
+		t.Fatal("état de l’album incohérent")
+	}
+}

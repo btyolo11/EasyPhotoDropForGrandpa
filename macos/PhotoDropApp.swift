@@ -91,8 +91,13 @@ final class PhotoDropApp: NSObject, NSApplicationDelegate, UNUserNotificationCen
     }
 }
 
-let app = NSApplication.shared
-let delegate = PhotoDropApp()
-app.delegate = delegate
-app.setActivationPolicy(.regular)
-app.run()
+@main
+enum PhotoDrop {
+    @MainActor static func main() {
+        let app = NSApplication.shared
+        let delegate = PhotoDropApp()
+        app.delegate = delegate
+        app.setActivationPolicy(.regular)
+        withExtendedLifetime(delegate) { app.run() }
+    }
+}

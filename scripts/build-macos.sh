@@ -27,7 +27,7 @@ iconutil -c icns "$work/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icn
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
 for arch in arm64 x86_64; do
     xcrun --sdk macosx swiftc -swift-version 5 -target "${arch}-apple-macosx13.0" -sdk "$sdk" -O \
-        "$root/macos/main.swift" "$root/macos/ReceiverModel.swift" "$root/macos/Dashboard.swift" \
+        "$root/macos/PhotoDropApp.swift" "$root/macos/ReceiverModel.swift" "$root/macos/Dashboard.swift" \
         -o "$work/ui-$arch"
     goarch=amd64
     [[ "$arch" != arm64 ]] || goarch=arm64
