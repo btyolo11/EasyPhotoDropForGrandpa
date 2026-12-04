@@ -136,7 +136,8 @@ func safeName(name string) error {
 	if len(name) == 0 || len(name) > 240 || strings.TrimSpace(name) != name || strings.HasPrefix(name, ".") || strings.ContainsAny(name, "/\\:") {
 		return errName
 	}
-	if runtime.GOOS == "windows" && (!filepath.IsLocal(name) || strings.HasSuffix(name, ".") || strings.ContainsAny(name, `<>"|?*`)) {
+	if runtime.GOOS == "windows" && (!filepath.IsLocal(name) || windowsDeviceName(name) ||
+		strings.HasSuffix(name, ".") || strings.ContainsAny(name, `<>"|?*`)) {
 		return errName
 	}
 	for _, r := range name {
@@ -145,6 +146,26 @@ func safeName(name string) error {
 		}
 	}
 	return nil
+}
+
+func windowsDeviceName(name string) bool {
+	stem, _, _ := strings.Cut(name, ".")
+	stem = strings.ToUpper(strings.TrimRight(stem, " "))
+	switch stem {
+	case "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$":
+		return true
+	}
+	if suffix, ok := strings.CutPrefix(stem, "COM"); ok {
+		return windowsDeviceNumber(suffix)
+	}
+	if suffix, ok := strings.CutPrefix(stem, "LPT"); ok {
+		return windowsDeviceNumber(suffix)
+	}
+	return false
+}
+
+func windowsDeviceNumber(value string) bool {
+	return value != "" && strings.Count(value, "") == 2 && strings.Contains("123456789¹²³", value)
 }
 
 func safeDevice(name string) bool {

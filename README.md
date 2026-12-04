@@ -6,7 +6,7 @@ PhotoDrop envoie les photos, vidéos et fichiers d’un téléphone Android vers
 | --- | --- | --- |
 | PhotoDrop pour Android | Android 14 et versions ultérieures, dont Galaxy A35 et S24 Ultra | `PhotoDrop.apk` |
 | PhotoDrop pour macOS | macOS 13 Ventura et versions ultérieures, Mac Intel 64 bits et Apple Silicon | `PhotoDrop.dmg` |
-| PhotoDrop pour Windows | Windows 10 22H2 ou Windows 11, PC x64 | `PhotoDrop-Setup.exe` |
+| PhotoDrop pour Windows | Windows 11 x64 et éditions Windows 10 x64 prises en charge par .NET 10 | `PhotoDrop-Setup.exe` |
 
 ## Télécharger et installer
 
