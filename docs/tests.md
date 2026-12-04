@@ -10,6 +10,8 @@
 | Reprise | Coupure au milieu d’un bloc, redémarrage du moteur, reprise à la position confirmée, conservation de la date de modification. |
 | Intégrité et doublons | SHA-256 incorrect détecté, partie supprimée, doublon signalé, fichier existant préservé. |
 | Streaming et concurrence | Deux envois parallèles, échantillons de 40 Mio et 8 Mio. |
+| Album | 250 fichiers reçus dans la même opération. |
+| Client Java et moteur Go | Deux tests unitaires Java réussis. Test d’intégration réussi avec les deux implémentations sur une vraie connexion TLS en boucle locale. |
 | Identité Mac | Empreinte conservée après redémarrage et clé privée en mode `0600`. |
 | APK Android | Compilation avec le SDK Android 36 et signature de développement vérifiée par `apksigner`. |
 

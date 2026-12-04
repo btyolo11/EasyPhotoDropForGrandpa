@@ -33,9 +33,9 @@ for arch in arm64 x86_64; do
     [[ "$arch" != arm64 ]] || goarch=arm64
     (
         cd "$root/receiver"
-        MACOSX_DEPLOYMENT_TARGET=13.0 GOOS=darwin GOARCH="$goarch" CGO_ENABLED=1 \
-            CC="$(xcrun --find clang)" CGO_CFLAGS="-arch $arch -mmacosx-version-min=13.0" \
-            CGO_LDFLAGS="-arch $arch -mmacosx-version-min=13.0" go build -trimpath -o "$work/receiver-$arch" .
+        SDKROOT="$sdk" MACOSX_DEPLOYMENT_TARGET=13.0 GOOS=darwin GOARCH="$goarch" CGO_ENABLED=1 \
+            CC="$(xcrun --find clang)" CGO_CFLAGS="-arch $arch -isysroot '$sdk' -mmacosx-version-min=13.0" \
+            CGO_LDFLAGS="-arch $arch -isysroot '$sdk' -mmacosx-version-min=13.0" go build -trimpath -o "$work/receiver-$arch" .
     )
 done
 

@@ -44,6 +44,7 @@ public final class MainActivity extends Activity {
     private final ExecutorService thumbnails = Executors.newFixedThreadPool(2);
     private List<Protocol.Mac> nearby = List.of();
     private Protocol.Mac chosen;
+    private boolean chosenManually;
     private Discovery discovery;
     private PeerStore peers;
     private Transfer transfer;
@@ -63,7 +64,11 @@ public final class MainActivity extends Activity {
             nearby = found;
             transfer.updateMac(found);
             if (chosen != null && !chosen.id().isEmpty()) {
-                for (Protocol.Mac mac : found) if (mac.id().equals(chosen.id())) chosen = mac;
+                for (Protocol.Mac mac : found) if (mac.id().equals(chosen.id())) {
+                    chosen = mac;
+                    chosenManually = false;
+                    break;
+                }
             }
             showDevices();
         });
@@ -256,12 +261,17 @@ public final class MainActivity extends Activity {
             boolean trusted = peers.get(mac.id()) != null;
             add(devices, button(mac.name() + (current ? " · sélectionné" : trusted ? " · appairé" : " · disponible"), current, v -> {
                 chosen = mac;
+                chosenManually = false;
                 showDevices();
             }), 6);
         }
         if (chosen != null && !foundChosen) {
-            String state = chosen.id().isEmpty() ? " · adresse manuelle" : " · hors ligne";
+            String state = chosenManually ? " · adresse manuelle" : " · hors ligne";
             add(devices, label(chosen.name() + state, 15, true, muted), 8);
+        }
+        if (chosen != null && (foundChosen || chosenManually) && peers.get(chosen.id()) == null
+                && !pairing && !transfer.pending()) {
+            add(devices, button("Appairer ce Mac", false, v -> pairCode(chosen, List.of())), 8);
         }
         updateSendButton();
     }
@@ -427,6 +437,7 @@ public final class MainActivity extends Activity {
                     String[] parts = address.getText().toString().trim().split(":", -1);
                     if (parts.length != 2) throw new IllegalArgumentException();
                     chosen = new Protocol.Mac("Mac", parts[0], Integer.parseInt(parts[1]), "");
+                    chosenManually = true;
                     showDevices();
                 } catch (RuntimeException invalid) { toast("Vérifie l’adresse IPv4 et le numéro de port."); }
             }).show();
@@ -462,7 +473,7 @@ public final class MainActivity extends Activity {
                 String pin = Protocol.cleanCode(code.getText().toString());
                 if (!pin.matches("[0-9a-f]{20}")) { toast("Le code doit contenir 20 caractères."); return; }
                 pairing = true;
-                updateSendButton();
+                showDevices();
                 background.execute(() -> pair(mac, pin, files));
             }).show();
     }
@@ -498,20 +509,22 @@ public final class MainActivity extends Activity {
                         if (isFinishing() || isDestroyed()) return;
                         if (waiting[0] != null) waiting[0].dismiss();
                         pairing = false;
+                        chosen = new Protocol.Mac(mac.name(), mac.host(), mac.port(), full.substring(0, 24));
                         showDevices();
-                        start(new Protocol.Mac(mac.name(), mac.host(), mac.port(), full.substring(0, 24)), peer, files);
+                        if (files.isEmpty()) toast("Mac appairé.");
+                        else start(chosen, peer, files);
                     });
                     return;
                 }
             }
             if (!stopped.get()) throw new IOException("Appairage expiré. Rouvre-le sur le Mac.");
-            runOnUiThread(() -> { pairing = false; updateSendButton(); });
+            runOnUiThread(() -> { pairing = false; showDevices(); });
         } catch (Exception error) {
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 if (waiting[0] != null) waiting[0].dismiss();
                 pairing = false;
-                updateSendButton();
+                showDevices();
                 toast(error instanceof javax.net.ssl.SSLException ? "Ce code ne correspond pas au Mac."
                     : error instanceof Protocol.RemoteException ? error.getMessage()
                     : "Appairage interrompu. Vérifie l’adresse, le code et le Wi-Fi.");
