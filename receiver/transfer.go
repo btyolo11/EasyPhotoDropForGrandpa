@@ -131,13 +131,18 @@ func (s *receiver) changeBatch(w http.ResponseWriter, b *batch, decision string)
 		return
 	}
 	if decision == "cancelled" || decision == "refused" {
-		for i := range b.Files {
-			if _, active := s.uploads[s.part(b.ID, i)]; !active {
-				_ = os.Remove(s.part(b.ID, i))
-			}
-		}
+		s.clearParts(b)
 	}
 	reply(w, 200, true)
+}
+
+func (s *receiver) clearParts(b *batch) {
+	for i := range b.Files {
+		path := s.part(b.ID, i)
+		if _, active := s.uploads[path]; !active {
+			_ = os.Remove(path)
+		}
+	}
 }
 
 func (s *receiver) batchDecision(w http.ResponseWriter, r *http.Request) {
@@ -282,7 +287,8 @@ func (s *receiver) writeChunk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	n, err := io.CopyN(out, r.Body, r.ContentLength)
-	if err != nil || out.Sync() != nil {
+	syncErr := out.Sync()
+	if err != nil || syncErr != nil {
 		fail(w, 503, "Bloc interrompu. Il peut être repris.")
 		return
 	}

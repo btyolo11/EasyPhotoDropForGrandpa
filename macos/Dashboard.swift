@@ -2,6 +2,7 @@ import AppKit
 import QuickLookThumbnailing
 import SwiftUI
 
+@MainActor
 struct Dashboard: View {
     @ObservedObject var model: ReceiverModel
     @State private var section = "Réception"
@@ -258,6 +259,7 @@ struct Dashboard: View {
     }
 }
 
+@MainActor
 private struct FileThumbnail: View {
     let url: URL
     @State private var rendered: NSImage?

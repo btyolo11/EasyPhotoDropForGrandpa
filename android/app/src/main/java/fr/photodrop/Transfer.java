@@ -18,7 +18,6 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLongArray;
@@ -275,8 +274,9 @@ final class Transfer {
         double rate = sent / Math.max(0.1, (System.nanoTime() - start) / 1e9);
         if (rate > 0) {
             long seconds = (long) Math.ceil(Math.max(0, total - done) / rate);
-            details = String.format(Locale.FRANCE, "%.1f Mo/s · %d min %02d s restantes",
-                rate / 1_000_000, seconds / 60, seconds % 60);
+            details = done >= total ? "Vérification de l’intégrité sur le Mac…"
+                : String.format(Locale.FRANCE, "%.1f Mo/s · %d min %02d s restantes",
+                    rate / 1_000_000, seconds / 60, seconds % 60);
         }
         signal();
     }

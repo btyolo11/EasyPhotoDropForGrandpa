@@ -93,7 +93,7 @@ final class Protocol {
             conn.setHostnameVerifier((host, session) -> fingerprint != null);
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(7000);
-            conn.setReadTimeout(method.equals("POST") && path.contains("/file/") ? 180000 : 15000);
+            conn.setReadTimeout(method.equals("POST") && path.contains("/file/") ? 1800000 : 15000);
             conn.setRequestMethod(method);
             conn.setUseCaches(false);
             if (token != null) conn.setRequestProperty("Authorization", "Bearer " + token);

@@ -66,7 +66,8 @@ struct Snapshot: Decodable {
     var files: [ReceivedFile] = []
 }
 
-final class ReceiverModel: NSObject, ObservableObject, NetServiceDelegate, NetServiceBrowserDelegate {
+@MainActor
+final class ReceiverModel: NSObject, ObservableObject, @preconcurrency NetServiceDelegate, @preconcurrency NetServiceBrowserDelegate {
     @Published private(set) var listening = false
     @Published private(set) var addresses: [String] = []
     @Published private(set) var state = Snapshot()
@@ -163,7 +164,9 @@ final class ReceiverModel: NSObject, ObservableObject, NetServiceDelegate, NetSe
         phones.delegate = self
         browser = phones
         phones.searchForServices(ofType: "_photodrop-tx._tcp.", inDomain: "local.")
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.poll() }
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.poll() }
+        }
         poll()
     }
 
@@ -315,7 +318,7 @@ final class ReceiverModel: NSObject, ObservableObject, NetServiceDelegate, NetSe
     }
 
     private func request(_ path: String, body: [String: Any]? = nil,
-                         completion: @escaping (Result<Data, Error>) -> Void) {
+                         completion: @escaping @MainActor (Result<Data, Error>) -> Void) {
         guard let info, let url = URL(string: "http://127.0.0.1:\(info.local)\(path)") else {
             completion(.failure(NSError(domain: "PhotoDrop", code: 3,
                        userInfo: [NSLocalizedDescriptionKey: "La réception locale est indisponible."])))

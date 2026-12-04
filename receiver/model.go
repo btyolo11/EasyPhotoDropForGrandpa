@@ -288,10 +288,23 @@ func (s *receiver) removeDevice(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		delete(s.Devices, key)
+		changed := make(map[*batch]string)
+		for _, b := range s.Batches {
+			if b.Owner == d.ID && (b.Decision == "pending" || b.Decision == "accepted") && pendingFiles(b) {
+				changed[b] = b.Decision
+				b.Decision = "cancelled"
+			}
+		}
 		if s.save() != nil {
 			s.Devices[key] = d
+			for b, decision := range changed {
+				b.Decision = decision
+			}
 			fail(w, 500, "Écriture impossible.")
 			return
+		}
+		for b := range changed {
+			s.clearParts(b)
 		}
 		delete(s.offers, key)
 		reply(w, 200, true)

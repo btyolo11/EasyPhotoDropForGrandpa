@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import UserNotifications
 
+@MainActor
 final class PhotoDropApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     private let model = ReceiverModel()
     private var statusItem: NSStatusItem?
@@ -79,12 +80,12 @@ final class PhotoDropApp: NSObject, NSApplicationDelegate, UNUserNotificationCen
         NSApp.mainMenu = menu
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completion: @escaping (UNNotificationPresentationOptions) -> Void) {
         completion([.banner, .sound])
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completion: @escaping () -> Void) {
         DispatchQueue.main.async { self.openWindow(); completion() }
     }
