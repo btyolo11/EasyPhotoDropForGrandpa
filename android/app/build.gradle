@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'fr.photodrop'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'fr.photodrop'
+        minSdk 34
+        targetSdk 36
+        versionCode (System.getenv('PHOTODROP_VERSION_CODE') ?: '1').toInteger()
+        versionName System.getenv('PHOTODROP_VERSION') ?: '0.1.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        if (System.getenv('PHOTODROP_KEYSTORE')) {
+            stable {
+                storeFile file(System.getenv('PHOTODROP_KEYSTORE'))
+                storePassword System.getenv('PHOTODROP_STORE_PASSWORD')
+                keyAlias System.getenv('PHOTODROP_KEY_ALIAS')
+                keyPassword System.getenv('PHOTODROP_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.findByName('stable') ?: signingConfigs.debug
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}
