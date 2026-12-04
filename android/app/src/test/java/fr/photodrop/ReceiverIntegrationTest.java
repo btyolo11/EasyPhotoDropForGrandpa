@@ -9,16 +9,14 @@ import org.junit.rules.TemporaryFolder;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import java.net.HttpURLConnection;
+import java.net.Proxy;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
-import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -85,12 +83,28 @@ public class ReceiverIntegrationTest {
 
     private record Control(int port, String token) {
         JSONObject json(String path, JSONObject body) throws Exception {
-            HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
-                .header("Authorization", "Bearer " + token).timeout(Duration.ofSeconds(5));
-            if (body != null) request.POST(HttpRequest.BodyPublishers.ofString(body.toString()));
-            HttpResponse<String> reply = HttpClient.newHttpClient().send(request.build(), HttpResponse.BodyHandlers.ofString());
-            assertEquals(reply.body(), 200, reply.statusCode());
-            return "true".equals(reply.body().strip()) ? new JSONObject().put("ok", true) : new JSONObject(reply.body());
+            URL url = new URL("http", "127.0.0.1", port, path);
+            HttpURLConnection request = (HttpURLConnection) url.openConnection(Proxy.NO_PROXY);
+            request.setRequestProperty("Authorization", "Bearer " + token);
+            request.setConnectTimeout(5000);
+            request.setReadTimeout(5000);
+            try {
+                if (body != null) {
+                    request.setRequestMethod("POST");
+                    request.setDoOutput(true);
+                    try (var output = request.getOutputStream()) {
+                        output.write(body.toString().getBytes(StandardCharsets.UTF_8));
+                    }
+                }
+                assertEquals(200, request.getResponseCode());
+                String reply;
+                try (var input = request.getInputStream()) {
+                    reply = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+                }
+                return "true".equals(reply.strip()) ? new JSONObject().put("ok", true) : new JSONObject(reply);
+            } finally {
+                request.disconnect();
+            }
         }
     }
 }
