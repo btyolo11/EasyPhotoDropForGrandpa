@@ -43,7 +43,7 @@ lipo -create "$work/ui-arm64" "$work/ui-x86_64" -output "$app/Contents/MacOS/Pho
 lipo -create "$work/receiver-arm64" "$work/receiver-x86_64" -output "$app/Contents/MacOS/photodrop-receiver"
 for executable in "$app"/Contents/MacOS/*; do
     chmod 755 "$executable"
-    lipo -verify_arch arm64 x86_64 "$executable"
+    lipo "$executable" -verify_arch arm64 x86_64
     codesign --force --sign - --timestamp=none "$executable"
 done
 codesign --force --sign - --timestamp=none "$app"
