@@ -16,7 +16,7 @@
 | DMG macOS | Binaire d’application et récepteur en arm64 et x86_64, signature ad hoc vérifiée, image disque contrôlée par `hdiutil`. |
 | Publication | Les deux fichiers figurent dans la version v0.1.0. Leur taille et leur SHA-256 correspondent aux données publiées par GitHub. |
 
-[Compilation et publication](https://github.com/btyolo11/PhotoDrop/actions/runs/47431553297) · [Tests Android sur émulateur](https://github.com/btyolo11/PhotoDrop/actions/runs/47431457378)
+[Compilation et publication](https://github.com/btyolo11/EasyPhotoDropForGrandpa/actions/runs/47431553297) · [Tests Android sur émulateur](https://github.com/btyolo11/EasyPhotoDropForGrandpa/actions/runs/47431457378)
 
 ## Vérifications sur appareils physiques
 
@@ -33,4 +33,4 @@ Il reste à tester le Galaxy A35 ou le S24 Ultra avec un Mac sur un réseau rée
 
 Le parcours complet entre un Samsung physique et un PC Windows sur le même Wi-Fi reste à vérifier. L’application Windows affiche aussi son adresse IPv4 et son port pour une connexion manuelle.
 
-[Tests et compilation de la version Windows](https://github.com/btyolo11/PhotoDrop/actions/runs/47433877090) · [Tests Android avec les libellés multiplateformes](https://github.com/btyolo11/PhotoDrop/actions/runs/47433440434)
+[Tests et compilation de la version Windows](https://github.com/btyolo11/EasyPhotoDropForGrandpa/actions/runs/47433877090) · [Tests Android avec les libellés multiplateformes](https://github.com/btyolo11/EasyPhotoDropForGrandpa/actions/runs/47433440434)

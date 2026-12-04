@@ -10,7 +10,7 @@ PhotoDrop envoie les photos, vidéos et fichiers d’un téléphone Android vers
 
 ## Télécharger et installer
 
-Les installateurs sont joints aux [versions GitHub](https://github.com/btyolo11/PhotoDrop/releases) après compilation réussie d’une version. Pour tester une compilation intermédiaire, ouvre [GitHub Actions](https://github.com/btyolo11/PhotoDrop/actions), sélectionne un passage réussi de **Compiler PhotoDrop** et télécharge les archives **PhotoDrop-Android**, **PhotoDrop-macOS** et **PhotoDrop-Windows** dans **Artifacts**. GitHub peut demander de se connecter pour télécharger ces archives.
+Les installateurs sont joints aux [versions GitHub](https://github.com/btyolo11/EasyPhotoDropForGrandpa/releases) après compilation réussie d’une version. Pour tester une compilation intermédiaire, ouvre [GitHub Actions](https://github.com/btyolo11/EasyPhotoDropForGrandpa/actions), sélectionne un passage réussi de **Compiler PhotoDrop** et télécharge les archives **PhotoDrop-Android**, **PhotoDrop-macOS** et **PhotoDrop-Windows** dans **Artifacts**. GitHub peut demander de se connecter pour télécharger ces archives.
 
 1. Sur le Samsung, télécharge l’APK sur le téléphone. Ouvre-le depuis **Mes fichiers**. Si Android demande l’autorisation d’installer depuis cette source, suis le dialogue du téléphone. L’autorisation s’applique à l’application qui ouvre l’APK.
 2. Sur le Mac, ouvre le DMG et glisse **PhotoDrop** dans **Applications**. Ouvre PhotoDrop depuis ce dossier. Autorise l’accès au réseau local si macOS le demande. Le dossier par défaut est **Téléchargements/PhotoDrop**.
