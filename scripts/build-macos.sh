@@ -10,7 +10,7 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 staging="$work/dmg"
-app="$staging/PhotoDrop.app"
+app="$staging/EasyPhotoDropForGrandpa.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$work/AppIcon.iconset" "$root/dist"
 cp "$root/macos/Info.plist" "$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${PHOTODROP_VERSION:-0.1.0}" "$app/Contents/Info.plist"
@@ -49,5 +49,5 @@ codesign --force --sign - --timestamp=none "$app/Contents/MacOS/photodrop-receiv
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 ln -s /Applications "$staging/Applications"
-hdiutil create -ov -volname "PhotoDrop" -srcfolder "$staging" -format UDZO "$root/dist/PhotoDrop.dmg"
+hdiutil create -ov -volname "EasyPhotoDropForGrandpa" -srcfolder "$staging" -format UDZO "$root/dist/PhotoDrop.dmg"
 hdiutil verify "$root/dist/PhotoDrop.dmg"

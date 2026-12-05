@@ -119,7 +119,7 @@ final class Protocol {
                     }
                     try { value = new JSONObject(bytes.toString("UTF-8")); }
                     catch (org.json.JSONException invalid) {
-                        if (status < 400) throw new IOException("Cet ordinateur ne répond pas avec PhotoDrop.", invalid);
+                        if (status < 400) throw new IOException("Cet ordinateur ne répond pas avec EasyPhotoDropForGrandpa.", invalid);
                     }
                 }
             }

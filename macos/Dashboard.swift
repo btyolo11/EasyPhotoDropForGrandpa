@@ -67,7 +67,7 @@ struct Dashboard: View {
                 .resizable().aspectRatio(contentMode: .fit).frame(width: 56, height: 56)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
-                Text("PhotoDrop").font(.system(size: 30, weight: .semibold)).accessibilityAddTraits(.isHeader)
+                Text("EasyPhotoDropForGrandpa").font(.system(size: 26, weight: .semibold)).accessibilityAddTraits(.isHeader)
                 Label(model.listening ? "Prêt à recevoir" : "Réception indisponible",
                       systemImage: model.listening ? "checkmark.circle.fill" : "exclamationmark.circle")
                     .foregroundStyle(model.listening ? Color.green : Color.secondary)

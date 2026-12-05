@@ -4,10 +4,10 @@
 
 [Setup]
 AppId={{0445F444-A493-4578-AEAB-D039C86ABE80}
-AppName=PhotoDrop
+AppName=EasyPhotoDropForGrandpa
 AppVersion={#AppVersion}
 DefaultDirName={localappdata}\Programs\PhotoDrop
-DefaultGroupName=PhotoDrop
+DefaultGroupName=EasyPhotoDropForGrandpa
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -28,7 +28,11 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Source: "..\dist\windows\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\PhotoDrop"; Filename: "{app}\PhotoDrop.exe"
+Name: "{autoprograms}\EasyPhotoDropForGrandpa"; Filename: "{app}\PhotoDrop.exe"
+
+[InstallDelete]
+; Raccourci de l'ancien nom
+Type: files; Name: "{autoprograms}\PhotoDrop.lnk"
 
 [Code]
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -38,4 +42,4 @@ begin
 end;
 
 [Run]
-Filename: "{app}\PhotoDrop.exe"; Description: "Ouvrir PhotoDrop"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\PhotoDrop.exe"; Description: "Ouvrir EasyPhotoDropForGrandpa"; Flags: nowait postinstall skipifsilent

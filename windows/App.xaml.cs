@@ -23,7 +23,7 @@ public partial class App : Application
         if (!first)
         {
             if (!args.Args.Contains("--background"))
-                MessageBox.Show("PhotoDrop est déjà actif. Ouvre-le depuis l’icône près de l’horloge.", "PhotoDrop");
+                MessageBox.Show("EasyPhotoDropForGrandpa est déjà actif. Ouvre-le depuis l’icône près de l’horloge.", "EasyPhotoDropForGrandpa");
             Shutdown();
             return;
         }

@@ -1,7 +1,7 @@
 <Window x:Class="PhotoDrop.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="PhotoDrop" Icon="PhotoDrop.ico" Width="720" Height="700" MinWidth="550" MinHeight="460"
+    Title="EasyPhotoDropForGrandpa" Icon="PhotoDrop.ico" Width="720" Height="700" MinWidth="550" MinHeight="460"
     WindowStartupLocation="CenterScreen" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}"
     FontFamily="Segoe UI" FontSize="14">
     <Window.Resources>
@@ -69,7 +69,7 @@
                 <Button DockPanel.Dock="Right" VerticalAlignment="Center" Click="ShowFolder">Ouvrir le dossier</Button>
                 <Image Source="Logo.png" Width="52" Height="52" DockPanel.Dock="Left" Margin="0,0,12,0"/>
                 <StackPanel>
-                    <TextBlock Text="PhotoDrop" FontSize="28" FontWeight="SemiBold"/>
+                    <TextBlock Text="EasyPhotoDropForGrandpa" FontSize="26" FontWeight="SemiBold"/>
                     <TextBlock x:Name="Connection" Text="Démarrage de la réception…" Foreground="{DynamicResource Muted}"/>
                 </StackPanel>
             </DockPanel>
@@ -133,7 +133,7 @@
                             <StackPanel>
                                 <TextBlock Text="Réception" Style="{StaticResource Title}"/>
                                 <CheckBox x:Name="Auto" Content="Accepter automatiquement les appareils de confiance" Click="SetAuto" Margin="0,0,0,11" Foreground="{DynamicResource Ink}"/>
-                                <CheckBox x:Name="LaunchOnLogin" Content="Ouvrir PhotoDrop à la connexion à Windows" Click="SetLogin" Margin="0,0,0,11" Foreground="{DynamicResource Ink}"/>
+                                <CheckBox x:Name="LaunchOnLogin" Content="Ouvrir EasyPhotoDropForGrandpa à la connexion à Windows" Click="SetLogin" Margin="0,0,0,11" Foreground="{DynamicResource Ink}"/>
                                 <TextBlock x:Name="Destination" TextWrapping="Wrap" Margin="0,0,0,7" Foreground="{DynamicResource Muted}"/>
                                 <Button HorizontalAlignment="Left" Click="ChooseFolder">Changer le dossier de réception</Button>
                             </StackPanel>

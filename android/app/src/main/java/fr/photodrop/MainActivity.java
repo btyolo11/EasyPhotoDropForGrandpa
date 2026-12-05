@@ -136,7 +136,7 @@ public final class MainActivity extends Activity {
         ImageView icon = new ImageView(this);
         icon.setImageResource(fr.photodrop.R.drawable.photodrop_logo);
         header.addView(icon, new LinearLayout.LayoutParams(dp(54), dp(54)));
-        TextView title = label("PhotoDrop", 34, true, text);
+        TextView title = label("EasyPhotoDropForGrandpa", 26, true, text);
         title.setPadding(dp(12), 0, 0, 0);
         header.addView(title);
         content.addView(header);
@@ -430,7 +430,7 @@ public final class MainActivity extends Activity {
         address.setSingleLine(true);
         address.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_URI);
         new AlertDialog.Builder(this).setTitle("Adresse de l’ordinateur")
-            .setMessage("Recopie l’adresse et le port affichés dans PhotoDrop sur l’ordinateur.")
+            .setMessage("Recopie l’adresse et le port affichés dans EasyPhotoDropForGrandpa sur l’ordinateur.")
             .setView(address).setNegativeButton("Retour", null)
             .setPositiveButton("Sélectionner", (d, w) -> {
                 try {

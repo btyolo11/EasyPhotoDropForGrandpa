@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
     <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION"/>
-    <application android:label="PhotoDrop" android:icon="@drawable/photodrop_logo"
+    <application android:label="EasyPhotoDropForGrandpa" android:icon="@drawable/photodrop_logo"
         android:theme="@style/AppTheme" android:allowBackup="false" android:usesCleartextTraffic="false"
         android:supportsRtl="true" android:localeConfig="@xml/locales">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"

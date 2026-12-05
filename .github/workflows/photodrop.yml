@@ -1,4 +1,4 @@
-name: Compiler PhotoDrop
+name: Compiler EasyPhotoDropForGrandpa
 
 on:
   push:
@@ -227,5 +227,5 @@ jobs:
               fi
             done
           else
-            gh release create "$TAG" --verify-tag --title "PhotoDrop $TAG" --generate-notes dist/PhotoDrop.apk dist/PhotoDrop.dmg dist/PhotoDrop-Setup.exe
+            gh release create "$TAG" --verify-tag --title "EasyPhotoDropForGrandpa $TAG" --generate-notes dist/PhotoDrop.apk dist/PhotoDrop.dmg dist/PhotoDrop-Setup.exe
           fi

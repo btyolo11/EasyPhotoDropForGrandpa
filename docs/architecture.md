@@ -1,4 +1,4 @@
-# Architecture de PhotoDrop
+# Architecture de [EasyPhotoDropForGrandpa](https://github.com/btyolo11/EasyPhotoDropForGrandpa)
 
 | Répertoire | Responsabilité |
 | --- | --- |
@@ -32,7 +32,7 @@ L’application de bureau lance le même récepteur embarqué sur Windows et mac
 
 Le téléphone calcule la taille et le SHA-256 en lisant par blocs, puis rouvre la source en streaming pour l’envoyer. Deux fichiers peuvent partir en parallèle. Le récepteur limite les écritures concurrentes à quatre et refuse les écritures concurrentes vers la même partie. Une coupure laisse la partie disponible pour une reprise à la position mesurée. Un échec SHA-256 efface la mauvaise partie. Les fichiers sources doivent rester accessibles et stables le temps de l’envoi.
 
-Les données sont stockées dans `~/Library/Application Support/PhotoDrop` côté Mac et dans les données privées de l’application côté Android. Sur Windows, le récepteur stocke son état dans `%LOCALAPPDATA%\PhotoDrop\Receiver`. Sur les deux systèmes, la publication des fichiers complets utilise une opération exclusive. Elle ne remplace jamais un fichier présent, même si un autre processus le crée pendant le transfert. Une collision de nom reçoit un suffixe. Un contenu dont la taille et le SHA-256 correspondent à un fichier du même dossier connu de PhotoDrop est signalé comme doublon. Le contenu d’un fichier qui porte le même nom est aussi vérifié. Les fichiers partiels sont séparés du dossier de réception et l’état est enregistré par remplacement atomique.
+Les données sont stockées dans `~/Library/Application Support/PhotoDrop` côté Mac et dans les données privées de l’application côté Android. Sur Windows, le récepteur stocke son état dans `%LOCALAPPDATA%\PhotoDrop\Receiver`. Sur les deux systèmes, la publication des fichiers complets utilise une opération exclusive. Elle ne remplace jamais un fichier présent, même si un autre processus le crée pendant le transfert. Une collision de nom reçoit un suffixe. Un contenu dont la taille et le SHA-256 correspondent à un fichier du même dossier connu d’EasyPhotoDropForGrandpa est signalé comme doublon. Le contenu d’un fichier qui porte le même nom est aussi vérifié. Les fichiers partiels sont séparés du dossier de réception et l’état est enregistré par remplacement atomique.
 
 L’application ne fait pas d’analytique. Elle ne lance aucune requête Internet pour parvenir à un autre appareil. Les éventuels services de documents Android choisis dans le sélecteur relèvent du fournisseur sélectionné par l’utilisateur.
 

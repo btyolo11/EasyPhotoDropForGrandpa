@@ -3,12 +3,12 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>fr</string>
-  <key>CFBundleDisplayName</key><string>PhotoDrop</string>
+  <key>CFBundleDisplayName</key><string>EasyPhotoDropForGrandpa</string>
   <key>CFBundleExecutable</key><string>PhotoDrop</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIdentifier</key><string>fr.photodrop.receiver</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-  <key>CFBundleName</key><string>PhotoDrop</string>
+  <key>CFBundleName</key><string>EasyPhotoDropForGrandpa</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.1.0</string>
   <key>CFBundleVersion</key><string>1</string>
@@ -17,12 +17,12 @@
   <key>NSAppTransportSecurity</key>
   <dict><key>NSAllowsLocalNetworking</key><true/></dict>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>PhotoDrop utilise le réseau local pour détecter les téléphones proches et recevoir leurs fichiers.</string>
+  <string>EasyPhotoDropForGrandpa utilise le réseau local pour détecter les téléphones proches et recevoir leurs fichiers.</string>
   <key>NSBonjourServices</key>
   <array><string>_photodrop._tcp</string><string>_photodrop-tx._tcp</string></array>
   <key>NSDownloadsFolderUsageDescription</key>
-  <string>PhotoDrop enregistre les fichiers reçus dans Téléchargements par défaut.</string>
+  <string>EasyPhotoDropForGrandpa enregistre les fichiers reçus dans Téléchargements par défaut.</string>
   <key>NSDocumentsFolderUsageDescription</key>
-  <string>PhotoDrop accède à Documents si tu choisis ce dossier pour la réception.</string>
+  <string>EasyPhotoDropForGrandpa accède à Documents si tu choisis ce dossier pour la réception.</string>
 </dict>
 </plist>

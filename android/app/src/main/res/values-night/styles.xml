@@ -5,5 +5,5 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
-    <string name="app_name">PhotoDrop</string>
+    <string name="app_name">EasyPhotoDropForGrandpa</string>
 </resources>

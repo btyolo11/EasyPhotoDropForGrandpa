@@ -311,10 +311,10 @@ final class Transfer {
         if (android.os.Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        manager.createNotificationChannel(new NotificationChannel("transfers", "Transferts PhotoDrop", NotificationManager.IMPORTANCE_DEFAULT));
+        manager.createNotificationChannel(new NotificationChannel("transfers", "Transferts EasyPhotoDropForGrandpa", NotificationManager.IMPORTANCE_DEFAULT));
         PendingIntent open = PendingIntent.getActivity(context, 0, new Intent(context, MainActivity.class),
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         manager.notify(1, new Notification.Builder(context, "transfers").setSmallIcon(android.R.drawable.stat_sys_upload_done)
-            .setContentTitle("Transfert PhotoDrop terminé").setContentText(message).setContentIntent(open).setAutoCancel(true).build());
+            .setContentTitle("Transfert EasyPhotoDropForGrandpa terminé").setContentText(message).setContentIntent(open).setAutoCancel(true).build());
     }
 }

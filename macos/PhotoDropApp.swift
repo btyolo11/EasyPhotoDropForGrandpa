@@ -11,14 +11,14 @@ final class PhotoDropApp: NSObject, NSApplicationDelegate, UNUserNotificationCen
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
         let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        status.button?.image = NSImage(systemSymbolName: "arrow.down.to.line.compact", accessibilityDescription: "PhotoDrop")
-        status.button?.toolTip = "PhotoDrop"
+        status.button?.image = NSImage(systemSymbolName: "arrow.down.to.line.compact", accessibilityDescription: "EasyPhotoDropForGrandpa")
+        status.button?.toolTip = "EasyPhotoDropForGrandpa"
         let menu = NSMenu()
-        let show = NSMenuItem(title: "Ouvrir PhotoDrop", action: #selector(openWindow), keyEquivalent: "")
+        let show = NSMenuItem(title: "Ouvrir EasyPhotoDropForGrandpa", action: #selector(openWindow), keyEquivalent: "")
         show.target = self
         menu.addItem(show)
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Quitter PhotoDrop", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "Quitter EasyPhotoDropForGrandpa", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         quit.target = NSApp
         menu.addItem(quit)
         status.menu = menu
@@ -52,7 +52,7 @@ final class PhotoDropApp: NSObject, NSApplicationDelegate, UNUserNotificationCen
         if let existing = window { return existing }
         let controller = NSHostingController(rootView: Dashboard(model: model))
         let panel = NSWindow(contentViewController: controller)
-        panel.title = "PhotoDrop"
+        panel.title = "EasyPhotoDropForGrandpa"
         panel.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         panel.setContentSize(NSSize(width: 660, height: 665))
         panel.minSize = NSSize(width: 560, height: 470)
@@ -66,9 +66,9 @@ final class PhotoDropApp: NSObject, NSApplicationDelegate, UNUserNotificationCen
         let menu = NSMenu()
         let app = NSMenuItem()
         let commands = NSMenu()
-        commands.addItem(withTitle: "À propos de PhotoDrop", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        commands.addItem(withTitle: "À propos d’EasyPhotoDropForGrandpa", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         commands.addItem(.separator())
-        commands.addItem(withTitle: "Quitter PhotoDrop", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        commands.addItem(withTitle: "Quitter EasyPhotoDropForGrandpa", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         app.submenu = commands
         menu.addItem(app)
         let editing = NSMenuItem()

@@ -243,7 +243,7 @@ final class ReceiverModel: NSObject, ObservableObject, @preconcurrency NetServic
         }
         if !offerIDs.subtracting(notifiedOffers).isEmpty || !pendingIDs.subtracting(notifiedBatches).isEmpty {
             onNewRequest?()
-            notify("Demande PhotoDrop", "Ouvre PhotoDrop pour consulter la demande.")
+            notify("Demande EasyPhotoDropForGrandpa", "Ouvre EasyPhotoDropForGrandpa pour consulter la demande.")
         }
         if !offerIDs.isEmpty && snapshot.offers.count < state.offers.count { pairingCode = "" }
         notifiedOffers = offerIDs
@@ -286,7 +286,7 @@ final class ReceiverModel: NSObject, ObservableObject, @preconcurrency NetServic
         picker.canCreateDirectories = true
         picker.allowsMultipleSelection = false
         picker.prompt = "Choisir"
-        picker.message = "Choisis le dossier où PhotoDrop enregistrera les fichiers reçus."
+        picker.message = "Choisis le dossier où EasyPhotoDropForGrandpa enregistrera les fichiers reçus."
         if picker.runModal() == .OK, let url = picker.url { command("/settings", ["folder": url.path]) }
     }
 
@@ -302,7 +302,7 @@ final class ReceiverModel: NSObject, ObservableObject, @preconcurrency NetServic
             if loginStatus == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
         } catch {
             loginStatus = service.status
-            self.error = "L’ouverture à la connexion est indisponible pour cette copie. Installe PhotoDrop dans Applications."
+            self.error = "L’ouverture à la connexion est indisponible pour cette copie. Installe EasyPhotoDropForGrandpa dans Applications."
         }
     }
 

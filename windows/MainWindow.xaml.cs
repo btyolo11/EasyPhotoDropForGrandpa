@@ -42,13 +42,13 @@ public partial class MainWindow : Window
         InitializeComponent();
         ApplyTheme();
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Ouvrir PhotoDrop", null, (_, _) => ShowWindow());
-        menu.Items.Add("Quitter PhotoDrop", null, (_, _) => Quit());
+        menu.Items.Add("Ouvrir EasyPhotoDropForGrandpa", null, (_, _) => ShowWindow());
+        menu.Items.Add("Quitter EasyPhotoDropForGrandpa", null, (_, _) => Quit());
         using var icon = Application.GetResourceStream(new Uri("pack://application:,,,/PhotoDrop.ico")).Stream;
         trayIcon = new System.Drawing.Icon(icon);
         tray = new Forms.NotifyIcon
         {
-            Icon = trayIcon, Text = "PhotoDrop", Visible = !smoke, ContextMenuStrip = menu,
+            Icon = trayIcon, Text = "EasyPhotoDropForGrandpa", Visible = !smoke, ContextMenuStrip = menu,
         };
         tray.DoubleClick += (_, _) => ShowWindow();
         tray.BalloonTipClicked += (_, _) => ShowWindow();
@@ -150,7 +150,7 @@ public partial class MainWindow : Window
             foreach (Batch batch in pending)
                 Requests.Children.Add(RequestCard("Demande de transfert", $"{batch.Name} · {batch.Count} fichier(s) · {Bytes(batch.Total)}",
                     accept => receiver.Request<bool>("/batch/decision", new { id = batch.Id, accept })));
-            if (initialized && requestKey.Length > 0) Notify("Demande PhotoDrop", "Ouvre PhotoDrop pour consulter la demande.");
+            if (initialized && requestKey.Length > 0) Notify("Demande EasyPhotoDropForGrandpa", "Ouvre EasyPhotoDropForGrandpa pour consulter la demande.");
         });
 
         ActiveTransfers.Children.Clear();
@@ -199,7 +199,7 @@ public partial class MainWindow : Window
             foreach (Phone phone in data.Devices)
                 TrustedPhones.Children.Add(Row(phone.Name, Action("Retirer", async () =>
                 {
-                    if (MessageBox.Show(this, $"Retirer {phone.Name} des appareils de confiance ?", "PhotoDrop",
+                    if (MessageBox.Show(this, $"Retirer {phone.Name} des appareils de confiance ?", "EasyPhotoDropForGrandpa",
                             MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                         await receiver.Request<bool>("/device/remove", new { id = phone.Id });
                 })));
@@ -331,7 +331,7 @@ public partial class MainWindow : Window
 
     private async void ChooseFolder(object sender, RoutedEventArgs args)
     {
-        var dialog = new OpenFolderDialog { Title = "Choisis le dossier où PhotoDrop enregistrera les fichiers." };
+        var dialog = new OpenFolderDialog { Title = "Choisis le dossier où EasyPhotoDropForGrandpa enregistrera les fichiers." };
         if (dialog.ShowDialog(this) == true)
             await Run(() => receiver.Request<bool>("/settings", new { folder = dialog.FolderName }));
     }
