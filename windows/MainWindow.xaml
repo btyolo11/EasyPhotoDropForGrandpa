@@ -38,12 +38,13 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
                         <Border x:Name="Tab" Padding="14,8" Margin="0,0,3,2" Background="{DynamicResource Canvas}" CornerRadius="7">
-                            <ContentPresenter ContentSource="Header"/>
+                            <ContentPresenter x:Name="Header" ContentSource="Header"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Accent}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+                                <!-- Only the tab header turns light: the tab's content inherits the TabItem's Foreground. -->
+                                <Setter TargetName="Header" Property="TextElement.Foreground" Value="{DynamicResource OnAccent}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

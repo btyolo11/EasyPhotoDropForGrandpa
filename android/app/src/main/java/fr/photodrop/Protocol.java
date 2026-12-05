@@ -37,8 +37,11 @@ final class Protocol {
     private final SSLSocketFactory sockets;
     volatile String fingerprint;
 
+    /** Trusts the first certificate it sees and records its fingerprint: only for pairing with a 4-digit code. */
+    static Protocol firstContact(ReceiverEndpoint mac) throws Exception { return new Protocol(mac, "", null); }
+
     Protocol(ReceiverEndpoint mac, String pin, String token) throws Exception {
-        if (!pin.matches("[0-9a-f]{20}|[0-9a-f]{64}")) throw new IOException("Code de l’ordinateur invalide.");
+        if (!pin.matches("|[0-9a-f]{20}|[0-9a-f]{64}")) throw new IOException("Code de l’ordinateur invalide.");
         this.mac = mac;
         this.token = token;
         SSLContext ssl = SSLContext.getInstance("TLSv1.3");

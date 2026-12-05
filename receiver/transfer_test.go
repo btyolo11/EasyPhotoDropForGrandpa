@@ -12,7 +12,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -117,10 +119,10 @@ func parsed[T any](t *testing.T, data []byte) T {
 func (f *fixture) pair(accept bool) string {
 	f.t.Helper()
 	code := parsed[map[string]string](f.t, f.desk("POST", "/pair/open", nil, 200))["code"]
-	if code != f.node.fingerprint[:20] {
-		f.t.Fatal("incorrect pairing fingerprint")
+	if !regexp.MustCompile(`^[0-9]{4}$`).MatchString(code) {
+		f.t.Fatalf("pairing code is not 4 digits: %q", code)
 	}
-	data := f.request("POST", "/v1/pair", "", payload(map[string]string{"name": "Galaxy A35"}), 0, 201)
+	data := f.request("POST", "/v1/pair", "", payload(map[string]string{"name": "Galaxy A35", "pin": code}), 0, 201)
 	ticket := parsed[map[string]string](f.t, data)["ticket"]
 	snapshot := parsed[struct{ Offers []offer }](f.t, f.desk("GET", "/snapshot", nil, 200))
 	if len(snapshot.Offers) != 1 || snapshot.Offers[0].Code == "" {
@@ -166,6 +168,29 @@ func TestPairingTLSAndRevocation(t *testing.T) {
 	snapshot := parsed[struct{ Devices []device }](t, f.desk("GET", "/snapshot", nil, 200))
 	f.desk("POST", "/device/remove", map[string]string{"id": snapshot.Devices[0].ID}, 200)
 	f.request("POST", "/v1/batch", f.token, nil, 0, 401)
+}
+
+func TestPairingPinTries(t *testing.T) {
+	f := setup(t)
+	code := parsed[map[string]string](t, f.desk("POST", "/pair/open", nil, 200))["code"]
+	wrong := fmt.Sprintf("%04d", (mustAtoi(t, code)+1)%10000)
+	f.request("POST", "/v1/pair", "", payload(map[string]string{"name": "Galaxy A35"}), 0, 403)
+	for i := 1; i < maxPinTries; i++ {
+		f.request("POST", "/v1/pair", "", payload(map[string]string{"name": "Galaxy A35", "pin": wrong}), 0, 403)
+	}
+	// The window is now closed: even the right code is refused until the desktop reopens pairing.
+	f.request("POST", "/v1/pair", "", payload(map[string]string{"name": "Galaxy A35", "pin": code}), 0, 403)
+	code = parsed[map[string]string](t, f.desk("POST", "/pair/open", nil, 200))["code"]
+	f.request("POST", "/v1/pair", "", payload(map[string]string{"name": "Galaxy A35", "pin": code}), 0, 201)
+}
+
+func mustAtoi(t *testing.T, s string) int {
+	t.Helper()
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return n
 }
 
 type brokenBody struct{ sent bool }

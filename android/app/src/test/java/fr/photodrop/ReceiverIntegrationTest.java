@@ -43,14 +43,19 @@ public class ReceiverIntegrationTest {
             var mac = new Protocol.ReceiverEndpoint("Mac de test", "127.0.0.1", addresses.getInt("lan"), addresses.getString("id"));
             Control desk = new Control(addresses.getInt("local"), controlToken);
             String pairingCode = desk.json("/pair/open", new JSONObject()).getString("code");
-            assertEquals(20, pairingCode.length());
+            assertTrue(pairingCode.matches("[0-9]{4}"));
 
-            Protocol wrong = new Protocol(mac, "0".repeat(20), null);
+            Protocol wrongCertificate = new Protocol(mac, "0".repeat(20), null);
             assertThrows(javax.net.ssl.SSLException.class,
-                () -> wrong.json("POST", "/v1/pair", new JSONObject().put("name", "Faux code")));
+                () -> wrongCertificate.json("POST", "/v1/pair", new JSONObject().put("name", "Faux certificat").put("pin", pairingCode)));
 
-            Protocol first = new Protocol(mac, pairingCode, null);
-            JSONObject offer = first.json("POST", "/v1/pair", new JSONObject().put("name", "Samsung de test"));
+            Protocol first = Protocol.firstContact(mac);
+            String wrongCode = String.format("%04d", (Integer.parseInt(pairingCode) + 1) % 10000);
+            Protocol.RemoteException refused = assertThrows(Protocol.RemoteException.class,
+                () -> first.json("POST", "/v1/pair", new JSONObject().put("name", "Faux code").put("pin", wrongCode)));
+            assertEquals(403, refused.status);
+            JSONObject offer = first.json("POST", "/v1/pair", new JSONObject().put("name", "Samsung de test").put("pin", pairingCode));
+            assertTrue(first.fingerprint.startsWith(addresses.getString("id")));
             JSONObject pending = desk.json("/snapshot", null).getJSONArray("offers").getJSONObject(0);
             assertEquals(offer.getString("code"), pending.getString("code"));
             desk.json("/pair/decision", new JSONObject().put("id", pending.getString("id")).put("accept", true));

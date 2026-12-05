@@ -19,6 +19,7 @@ import (
 const chunkLimit = 8 << 20
 const maxFile = int64(1 << 40)
 const maxBatch = 2000
+const maxPinTries = 5
 
 var idPattern = regexp.MustCompile("^[a-f0-9]{32}$")
 var hashPattern = regexp.MustCompile("^[a-f0-9]{64}$")
@@ -67,6 +68,8 @@ type receiver struct {
 	dir         string
 	fingerprint string
 	pairing     time.Time
+	pin         string // One-time 4-digit code shown on the desktop while pairing is open.
+	pinTries    int
 	offers      map[string]*offer
 	uploads     map[string]struct{}
 	slots       chan struct{}
@@ -196,6 +199,7 @@ func (s *receiver) remote() http.Handler {
 func (s *receiver) startPair(w http.ResponseWriter, r *http.Request) {
 	var request struct {
 		Name string `json:"name"`
+		Pin  string `json:"pin"`
 	}
 	if !decode(w, r, 1024, &request) {
 		return
@@ -212,8 +216,18 @@ func (s *receiver) startPair(w http.ResponseWriter, r *http.Request) {
 			delete(s.offers, id)
 		}
 	}
-	if !now.Before(s.pairing) {
+	if !now.Before(s.pairing) || s.pin == "" {
 		fail(w, 403, "Ouvre l’appairage sur l’ordinateur.")
+		return
+	}
+	if subtle.ConstantTimeCompare([]byte(request.Pin), []byte(s.pin)) != 1 {
+		// A 4-digit code is guessable: close the pairing window after a few wrong tries.
+		if s.pinTries++; s.pinTries >= maxPinTries {
+			s.pairing, s.pin = time.Time{}, ""
+			fail(w, 403, "Trop d’essais. Rouvre l’appairage sur l’ordinateur.")
+			return
+		}
+		fail(w, 403, "Code incorrect.")
 		return
 	}
 	if len(s.offers) >= 12 {
@@ -247,7 +261,8 @@ func (s *receiver) control(control string) http.Handler {
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		s.pairing = time.Now().Add(2 * time.Minute)
-		reply(w, 200, map[string]string{"code": s.fingerprint[:20]})
+		s.pin, s.pinTries = pairPin(), 0
+		reply(w, 200, map[string]string{"code": s.pin})
 	})
 	m.HandleFunc("POST /pair/decision", s.pairDecision)
 	m.HandleFunc("POST /batch/decision", s.batchDecision)

@@ -261,9 +261,7 @@ final class ReceiverModel: NSObject, ObservableObject, @preconcurrency NetServic
             switch result {
             case let .success(data):
                 if let payload = try? JSONSerialization.jsonObject(with: data) as? [String: String], let code = payload["code"] {
-                    self.pairingCode = stride(from: 0, to: code.count, by: 4).map { offset in
-                        String(code.dropFirst(offset).prefix(4)).uppercased()
-                    }.joined(separator: "-")
+                    self.pairingCode = code
                     self.pairingExpires = Date().addingTimeInterval(120)
                 }
             case let .failure(reason): self.error = reason.localizedDescription

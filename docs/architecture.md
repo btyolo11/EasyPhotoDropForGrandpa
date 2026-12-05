@@ -21,7 +21,7 @@ L’application de bureau lance le même récepteur embarqué sur Windows et mac
 
 | Requête distante | Rôle |
 | --- | --- |
-| `POST /v1/pair` | Présenter le nom du téléphone pendant la fenêtre d’appairage. Recevoir un ticket et le deuxième code. |
+| `POST /v1/pair` | Présenter le nom du téléphone et le code à 4 chiffres (`pin`) pendant la fenêtre d’appairage. Recevoir un ticket et le deuxième code. Cinq codes faux ferment la fenêtre. Le téléphone épingle le certificat vu à ce premier contact : un appareil capable d’intercepter le Wi-Fi pendant l’appairage pourrait se faire passer pour l’ordinateur. |
 | `GET /v1/pair` | Consulter la décision avec le ticket en en-tête Bearer. |
 | `POST /v1/batch` | Envoyer un identifiant UUID stabilisé et le manifeste des fichiers avec nom, taille, SHA-256 et date de modification. |
 | `GET /v1/batch/{id}` | Consulter la décision du Mac. |

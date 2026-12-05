@@ -319,8 +319,7 @@ public partial class MainWindow : Window
     private async void OpenPair(object sender, RoutedEventArgs args) => await Run(async () =>
     {
         var result = await receiver.Request<Dictionary<string, string>>("/pair/open", new { });
-        string code = string.Join('-', result["code"].ToUpperInvariant().Chunk(4).Select(group => new string(group)));
-        PairCode.Text = code;
+        PairCode.Text = result["code"];
         PairCode.ToolTip = "Code à saisir sur le téléphone";
         PairCode.Visibility = Visibility.Visible;
         pairUntil = DateTimeOffset.UtcNow.AddMinutes(2);

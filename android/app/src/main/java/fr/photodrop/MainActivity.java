@@ -464,14 +464,16 @@ public final class MainActivity extends Activity {
 
     private void pairCode(Protocol.ReceiverEndpoint mac, List<Uri> files) {
         EditText code = new EditText(this);
-        code.setHint("Code affiché sur l’ordinateur");
+        code.setHint("Code à 4 chiffres");
         code.setSingleLine(true);
+        code.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        code.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(4)});
         new AlertDialog.Builder(this).setTitle("Appairer l’ordinateur")
-            .setMessage("Sur l’ordinateur, clique sur « Appairer un téléphone », puis recopie le code de 20 caractères.")
+            .setMessage("Sur l’ordinateur, clique sur « Appairer un téléphone », puis recopie le code à 4 chiffres.")
             .setView(code).setNegativeButton("Retour", null)
             .setPositiveButton("Vérifier", (d, w) -> {
                 String pin = Protocol.cleanCode(code.getText().toString());
-                if (!pin.matches("[0-9a-f]{20}")) { toast("Le code doit contenir 20 caractères."); return; }
+                if (!pin.matches("[0-9]{4}")) { toast("Le code doit contenir 4 chiffres."); return; }
                 pairing = true;
                 showDevices();
                 background.execute(() -> pair(mac, pin, files));
@@ -482,8 +484,8 @@ public final class MainActivity extends Activity {
         AlertDialog[] waiting = new AlertDialog[1];
         var stopped = new java.util.concurrent.atomic.AtomicBoolean();
         try {
-            Protocol connection = new Protocol(mac, pin, null);
-            JSONObject offer = connection.json("POST", "/v1/pair", new JSONObject().put("name", deviceName()));
+            Protocol connection = Protocol.firstContact(mac);
+            JSONObject offer = connection.json("POST", "/v1/pair", new JSONObject().put("name", deviceName()).put("pin", pin));
             String full = connection.fingerprint;
             if (full == null || (!mac.id().isEmpty() && !full.startsWith(mac.id()))) throw new IOException("Identité de l’ordinateur différente de celle annoncée.");
             String confirmation = offer.getString("code").toUpperCase(Locale.ROOT);
@@ -525,7 +527,7 @@ public final class MainActivity extends Activity {
                 if (waiting[0] != null) waiting[0].dismiss();
                 pairing = false;
                 showDevices();
-                toast(error instanceof javax.net.ssl.SSLException ? "Ce code ne correspond pas à l’ordinateur."
+                toast(error instanceof javax.net.ssl.SSLException ? "Connexion sécurisée impossible avec cet ordinateur."
                     : error instanceof Protocol.RemoteException ? error.getMessage()
                     : "Appairage interrompu. Vérifie l’adresse, le code et le Wi-Fi.");
             });

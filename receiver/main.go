@@ -76,6 +76,15 @@ func identity(dir string) (tls.Certificate, string, error) {
 	return pair, digest(pair.Certificate[0]), nil
 }
 
+// pairPin returns a uniformly random 4-digit code, such as "0427".
+func pairPin() string {
+	n, err := rand.Int(rand.Reader, big.NewInt(10000))
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprintf("%04d", n.Int64())
+}
+
 func digest(b []byte) string { hash := sha256.Sum256(b); return hex.EncodeToString(hash[:]) }
 func secret(n int) string {
 	raw := make([]byte, n)
